@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Consulta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F7F86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--teal:#2F7F86;--teal2:#DCEFF0;--ink:#1d2b2e;--mut:#667;--bg:#f6f8f8;--card:#fff;--line:#d5dede;--warn:#9C4A00;--warnbg:#FBE7D0;--bad:#b3261e;--ok:#2e7d32}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
+header h1{font-size:1.1rem;margin:0 12px 0 0}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;min-height:48px}
+header button.on{background:#fff;color:var(--teal);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 120px}
+h2{font-size:1.35rem;margin:6px 0 12px}
+h3{font-size:1.1rem;margin:18px 0 8px;color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 220px}
+button.b{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:1rem;min-height:52px;font-weight:600}
+button.b.sec{background:var(--teal2);color:var(--teal)}
+button.b.bad{background:#fbe3e1;color:var(--bad)}
+button.b.sm{min-height:44px;padding:8px 14px;font-size:.92rem}
+button.b:disabled{opacity:.5}
+input,select,textarea{font:inherit;width:100%;padding:12px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:52px}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;font-weight:600;font-size:.88rem;color:#345;margin:12px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 16px}
+.mut{color:var(--mut);font-size:.9rem}
+.pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:.8rem;background:var(--teal2);color:var(--teal);margin-right:6px}
+.pill.w{background:var(--warnbg);color:var(--warn)}
+.pill.g{background:#e6e6e6;color:#555}
+.pill.r{background:#fbe3e1;color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-size:1rem;min-height:48px}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.notas{white-space:pre-wrap;line-height:1.5;margin:8px 0}
+.anul{opacity:.55}.anul .notas{text-decoration:line-through}
+.kv{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:6px 14px;margin:6px 0}
+.kv b{font-weight:600;color:#456}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:25}
+.bar .b{min-width:160px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;min-height:56px;font-size:1.05rem}
+.seg button.on{border-color:var(--teal);background:var(--teal2);color:var(--teal);font-weight:700}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;margin:10px 0}
+summary{padding:14px 16px;font-weight:700;color:var(--teal);cursor:pointer;min-height:52px}
+details>div{padding:0 16px 16px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.days button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 2px;min-height:64px;font-size:.9rem}
+.days button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.days button.hoy{border-color:var(--teal);border-width:2.5px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal .box{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#222;color:#fff;padding:12px 20px;border-radius:12px;z-index:60;display:none;max-width:90%}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+.tinta-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;position:sticky;top:64px;z-index:15;background:var(--bg);padding:6px 0}
+.tinta-barra button{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:48px;min-width:48px;padding:6px 12px;font-size:1rem}
+.tinta-barra button.on{border-color:var(--teal);background:var(--teal2);color:var(--teal);font-weight:700}
+.tinta-barra .dot{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:middle}
+.hoja{position:relative;margin:10px 0;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.hoja canvas{display:block;width:100%;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,#dfe8e8 47px,#dfe8e8 48px)}
+.hoja.mover canvas{touch-action:auto}
+.hoja .pie{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#f1f6f6;font-size:.85rem}
+.miniatura{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin:6px 0}
+.sinsesion #n-hoy,.sinsesion #n-pac,.sinsesion #n-age{display:none}
+@media(max-width:640px){html{font-size:17px}.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mi Consulta</h1>
+  <button id="n-hoy">Hoy</button><button id="n-pac">Pacientes</button><button id="n-age">Agenda</button><span style="flex:1"></span><button id="n-cfg" title="Ajustes" aria-label="Ajustes">⚙ Ajustes</button>
+</header>
+<main id="app"><div class="empty">Cargando…</div></main>
+<div id="modal"><div class="box" id="modalbox"></div></div>
+<div id="toast"></div>
+<script>
+/* ===== Capa de acceso a Google: reemplaza a Apps Script. Todo corre en la tablet, con TU sesión de Google. ===== */
+(function () {
+  var ESQUEMA = {"paciente": [{"key": "Estado", "label": "Estado", "type": "select", "options": ["Activo", "Archivado", "Alta"], "section": "Identificación"}, {"key": "Nombre completo", "label": "Nombre completo", "type": "text", "options": null, "section": "Identificación"}, {"key": "RUT / documento", "label": "RUT / documento", "type": "text", "options": null, "section": "Identificación"}, {"key": "Fecha de nacimiento", "label": "Fecha de nacimiento", "type": "date", "options": null, "section": "Identificación"}, {"key": "Sexo", "label": "Sexo", "type": "select", "options": ["Femenino", "Masculino", "Otro", "Prefiere no decir"], "section": "Identificación"}, {"key": "Nacionalidad", "label": "Nacionalidad", "type": "text", "options": null, "section": "Identificación"}, {"key": "Estado civil", "label": "Estado civil", "type": "select", "options": ["Soltero/a", "Casado/a", "Conviviente", "Separado/a", "Divorciado/a", "Viudo/a"], "section": "Identificación"}, {"key": "Escolaridad", "label": "Escolaridad", "type": "select", "options": ["Sin escolaridad", "Básica incompleta", "Básica completa", "Media incompleta", "Media completa", "Técnica", "Universitaria incompleta", "Universitaria completa", "Postgrado"], "section": "Identificación"}, {"key": "Ocupación / colegio y curso", "label": "Ocupación / colegio y curso", "type": "text", "options": null, "section": "Identificación"}, {"key": "Teléfono", "label": "Teléfono", "type": "text", "options": null, "section": "Contacto"}, {"key": "Correo electrónico", "label": "Correo electrónico", "type": "text", "options": null, "section": "Contacto"}, {"key": "Dirección", "label": "Dirección", "type": "text", "options": null, "section": "Contacto"}, {"key": "Comuna", "label": "Comuna", "type": "text", "options": null, "section": "Contacto"}, {"key": "Previsión de salud", "label": "Previsión de salud", "type": "select", "options": ["Fonasa", "Isapre", "Capredena/Dipreca", "Particular", "Otra"], "section": "Contacto"}, {"key": "Contacto de emergencia (nombre)", "label": "Contacto de emergencia (nombre)", "type": "text", "options": null, "section": "Contacto"}, {"key": "Parentesco del contacto", "label": "Parentesco del contacto", "type": "select", "options": ["Madre", "Padre", "Hermano/a", "Pareja", "Hijo/a", "Abuelo/a", "Tío/a", "Primo/a", "Cuidador/a", "Otro"], "section": "Contacto"}, {"key": "Teléfono de emergencia", "label": "Teléfono de emergencia", "type": "text", "options": null, "section": "Contacto"}, {"key": "Fecha de ingreso", "label": "Fecha de ingreso", "type": "date", "options": null, "section": "Clínico"}, {"key": "Derivado por", "label": "Derivado por", "type": "text", "options": null, "section": "Clínico"}, {"key": "Motivo de consulta", "label": "Motivo de consulta", "type": "textarea", "options": null, "section": "Clínico"}, {"key": "Diagnóstico / hipótesis diagnóstica", "label": "Diagnóstico / hipótesis diagnóstica", "type": "textarea", "options": null, "section": "Clínico"}, {"key": "Plan / enfoque terapéutico", "label": "Plan / enfoque terapéutico", "type": "textarea", "options": null, "section": "Clínico"}, {"key": "Observaciones", "label": "Observaciones", "type": "textarea", "options": null, "section": "Clínico"}], "anamnesis": [{"key": "Fecha de la anamnesis", "label": "Fecha de la anamnesis", "type": "date", "options": null, "section": "Identificación"}, {"key": "Informante", "label": "Informante", "type": "select", "options": ["Paciente", "Madre", "Padre", "Apoderado/a", "Otro"], "section": "Identificación"}, {"key": "Nombre de la madre", "label": "Nombre de la madre", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Edad madre", "label": "Edad madre", "type": "num", "options": null, "section": "Familia y padres"}, {"key": "Ocupación madre", "label": "Ocupación madre", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Teléfono madre", "label": "Teléfono madre", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Nombre del padre", "label": "Nombre del padre", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Edad padre", "label": "Edad padre", "type": "num", "options": null, "section": "Familia y padres"}, {"key": "Ocupación padre", "label": "Ocupación padre", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Teléfono padre", "label": "Teléfono padre", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Relación entre los padres", "label": "Relación entre los padres", "type": "select", "options": ["Casados", "Convivientes", "Separados", "Divorciados", "Uno fallecido", "Otro"], "section": "Familia y padres"}, {"key": "Tutor o apoderado legal (si es menor)", "label": "Tutor o apoderado legal (si es menor)", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Con quién vive el paciente", "label": "Con quién vive el paciente", "type": "text", "options": null, "section": "Familia y padres"}, {"key": "Hermanos (nombres y edades)", "label": "Hermanos (nombres y edades)", "type": "textarea", "options": null, "section": "Familia y padres"}, {"key": "Otras figuras significativas", "label": "Otras figuras significativas", "type": "textarea", "options": null, "section": "Familia y padres"}, {"key": "Dinámica y clima familiar", "label": "Dinámica y clima familiar", "type": "textarea", "options": null, "section": "Familia y padres"}, {"key": "Antecedentes de salud mental en la familia", "label": "Antecedentes de salud mental en la familia", "type": "textarea", "options": null, "section": "Familia y padres"}, {"key": "Antecedentes médicos en la familia", "label": "Antecedentes médicos en la familia", "type": "textarea", "options": null, "section": "Familia y padres"}, {"key": "Embarazo (planificado, complicaciones)", "label": "Embarazo (planificado, complicaciones)", "type": "textarea", "options": null, "section": "Embarazo y desarrollo"}, {"key": "Parto (tipo, semanas, complicaciones)", "label": "Parto (tipo, semanas, complicaciones)", "type": "textarea", "options": null, "section": "Embarazo y desarrollo"}, {"key": "Lactancia y alimentación temprana", "label": "Lactancia y alimentación temprana", "type": "textarea", "options": null, "section": "Embarazo y desarrollo"}, {"key": "Desarrollo motor (sostén, gateo, marcha)", "label": "Desarrollo motor (sostén, gateo, marcha)", "type": "textarea", "options": null, "section": "Embarazo y desarrollo"}, {"key": "Lenguaje (primeras palabras, dificultades)", "label": "Lenguaje (primeras palabras, dificultades)", "type": "textarea", "options": null, "section": "Embarazo y desarrollo"}, {"key": "Control de esfínteres", "label": "Control de esfínteres", "type": "text", "options": null, "section": "Embarazo y desarrollo"}, {"key": "Desarrollo socioemocional temprano", "label": "Desarrollo socioemocional temprano", "type": "textarea", "options": null, "section": "Embarazo y desarrollo"}, {"key": "Enfermedades actuales", "label": "Enfermedades actuales", "type": "textarea", "options": null, "section": "Salud"}, {"key": "Enfermedades pasadas, cirugías y hospitalizaciones", "label": "Enfermedades pasadas, cirugías y hospitalizaciones", "type": "textarea", "options": null, "section": "Salud"}, {"key": "Medicamentos actuales", "label": "Medicamentos actuales", "type": "textarea", "options": null, "section": "Salud"}, {"key": "Alergias", "label": "Alergias", "type": "text", "options": null, "section": "Salud"}, {"key": "Antecedentes neurológicos (convulsiones, TEC)", "label": "Antecedentes neurológicos (convulsiones, TEC)", "type": "textarea", "options": null, "section": "Salud"}, {"key": "Tratamientos psicológicos o psiquiátricos previos", "label": "Tratamientos psicológicos o psiquiátricos previos", "type": "textarea", "options": null, "section": "Salud"}, {"key": "Diagnósticos previos", "label": "Diagnósticos previos", "type": "textarea", "options": null, "section": "Salud"}, {"key": "Hospitalizaciones psiquiátricas", "label": "Hospitalizaciones psiquiátricas", "type": "textarea", "options": null, "section": "Salud"}, {"key": "Sueño", "label": "Sueño", "type": "textarea", "options": null, "section": "Hábitos"}, {"key": "Alimentación", "label": "Alimentación", "type": "textarea", "options": null, "section": "Hábitos"}, {"key": "Actividad física", "label": "Actividad física", "type": "text", "options": null, "section": "Hábitos"}, {"key": "Consumo de alcohol, tabaco y otras sustancias", "label": "Consumo de alcohol, tabaco y otras sustancias", "type": "textarea", "options": null, "section": "Hábitos"}, {"key": "Uso de pantallas y redes sociales", "label": "Uso de pantallas y redes sociales", "type": "textarea", "options": null, "section": "Hábitos"}, {"key": "Establecimiento educacional", "label": "Establecimiento educacional", "type": "text", "options": null, "section": "Escolar y laboral"}, {"key": "Curso", "label": "Curso", "type": "text", "options": null, "section": "Escolar y laboral"}, {"key": "Rendimiento y asistencia", "label": "Rendimiento y asistencia", "type": "textarea", "options": null, "section": "Escolar y laboral"}, {"key": "Relación con pares y profesores", "label": "Relación con pares y profesores", "type": "textarea", "options": null, "section": "Escolar y laboral"}, {"key": "Dificultades de aprendizaje", "label": "Dificultades de aprendizaje", "type": "textarea", "options": null, "section": "Escolar y laboral"}, {"key": "Situación laboral", "label": "Situación laboral", "type": "text", "options": null, "section": "Escolar y laboral"}, {"key": "Satisfacción y estrés laboral", "label": "Satisfacción y estrés laboral", "type": "textarea", "options": null, "section": "Escolar y laboral"}, {"key": "Red de apoyo", "label": "Red de apoyo", "type": "textarea", "options": null, "section": "Social y afectivo"}, {"key": "Amistades", "label": "Amistades", "type": "text", "options": null, "section": "Social y afectivo"}, {"key": "Pareja y relaciones afectivas", "label": "Pareja y relaciones afectivas", "type": "textarea", "options": null, "section": "Social y afectivo"}, {"key": "Intereses y pasatiempos", "label": "Intereses y pasatiempos", "type": "textarea", "options": null, "section": "Social y afectivo"}, {"key": "Eventos vitales significativos (duelos, separaciones, mudanzas)", "label": "Eventos vitales significativos (duelos, separaciones, mudanzas)", "type": "textarea", "options": null, "section": "Social y afectivo"}, {"key": "Motivo de consulta (detalle)", "label": "Motivo de consulta (detalle)", "type": "textarea", "options": null, "section": "Motivo y evaluación"}, {"key": "Inicio y evolución del problema", "label": "Inicio y evolución del problema", "type": "textarea", "options": null, "section": "Motivo y evaluación"}, {"key": "Factores desencadenantes y mantenedores", "label": "Factores desencadenantes y mantenedores", "type": "textarea", "options": null, "section": "Motivo y evaluación"}, {"key": "Expectativas del tratamiento", "label": "Expectativas del tratamiento", "type": "textarea", "options": null, "section": "Motivo y evaluación"}, {"key": "Evaluación de riesgo (ideación suicida, autolesiones)", "label": "Evaluación de riesgo (ideación suicida, autolesiones)", "type": "textarea", "options": null, "section": "Motivo y evaluación"}, {"key": "Observaciones conductuales", "label": "Observaciones conductuales", "type": "textarea", "options": null, "section": "Motivo y evaluación"}, {"key": "Impresión diagnóstica", "label": "Impresión diagnóstica", "type": "textarea", "options": null, "section": "Motivo y evaluación"}, {"key": "Observaciones generales", "label": "Observaciones generales", "type": "textarea", "options": null, "section": "Motivo y evaluación"}], "listas": {"modalidad": ["Presencial", "En línea"], "estadoCita": ["Pendiente", "Confirmada", "Realizada", "Cancelada", "No asistió"], "parentesco": ["Madre", "Padre", "Hermano/a", "Pareja", "Hijo/a", "Abuelo/a", "Tío/a", "Primo/a", "Cuidador/a", "Otro"], "sino": ["Sí", "No"], "estadoPaciente": ["Activo", "Archivado", "Alta"]}};
+  var MAX_PAC = 300, MAX_FAM = 400, MAX_AGE = 2500, COL_TINTA = 15, FILA_MAX_SES = 10001, DURACION = 50;
+  var CARPETA = 'Mi Consulta - notas a mano';
+  var SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events';
+  var BASE = window.MC_TEST_BASE || '';
+  var U_SHEETS = (BASE || 'https://sheets.googleapis.com') + '/v4/spreadsheets/';
+  var U_DRIVE = (BASE || 'https://www.googleapis.com') + '/drive/v3/files';
+  var U_UPLOAD = (BASE || 'https://www.googleapis.com') + '/upload/drive/v3/files';
+  var U_CAL = (BASE || 'https://www.googleapis.com') + '/calendar/v3/calendars/primary/events';
+  var MC = { cfg: null, token: null, expira: 0, client: null, pend: null, recon: null, meta: null, hdr: {}, carpeta: null };
+  var JSONH = { 'Content-Type': 'application/json' };
+
+  // ------------------------------------------------------------ configuración local (solo en esta tablet)
+  function leerCfg() {
+    if (window.MC_TEST_CFG) return window.MC_TEST_CFG;
+    try { var c = JSON.parse(localStorage.getItem('mc-cfg') || 'null'); return c && c.clientId && c.sheetId ? c : null; } catch (e) { return null; }
+  }
+  function guardarCfg(c) { try { localStorage.setItem('mc-cfg', JSON.stringify(c)); } catch (e) {} }
+  function borrarCfg() { try { localStorage.removeItem('mc-cfg'); } catch (e) {} }
+  function opciones() {
+    var o = { calendar: true, titulo: 'iniciales' };
+    try { Object.assign(o, JSON.parse(localStorage.getItem('mc-opts') || '{}')); } catch (e) {}
+    return o;
+  }
+  function guardarOpciones(o) { try { localStorage.setItem('mc-opts', JSON.stringify(o)); } catch (e) {} }
+  function idHoja(txt) {
+    var s = String(txt || '').trim(), m = /\/d\/([a-zA-Z0-9_-]{20,})/.exec(s);
+    if (m) return m[1];
+    return /^[a-zA-Z0-9_-]{20,}$/.test(s) ? s : '';
+  }
+
+  // ------------------------------------------------------------ inicio de sesión con Google
+  function pedirToken(prompt) {
+    if (window.MC_TEST_TOKEN) { MC.token = window.MC_TEST_TOKEN; MC.expira = Date.now() + 3600e3; return Promise.resolve(); }
+    return new Promise(function (res, rej) {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) { rej(new Error('No se pudo cargar el inicio de sesión de Google. Revisa tu conexión a Internet y recarga.')); return; }
+      if (!MC.client) {
+        MC.client = google.accounts.oauth2.initTokenClient({
+          client_id: MC.cfg.clientId, scope: SCOPES,
+          callback: function (r) {
+            var p = MC.pend; MC.pend = null; if (!p) return;
+            if (r.error) { p.rej(new Error(r.error_description || r.error)); return; }
+            if (!google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/calendar.events')) {
+              p.rej(new Error('Faltaron permisos. Al iniciar sesión marca TODAS las casillas (hojas de cálculo, Drive y Calendar).')); return;
+            }
+            MC.token = r.access_token; MC.expira = Date.now() + (Number(r.expires_in) - 120) * 1000; p.res();
+          },
+          error_callback: function (e) { var p = MC.pend; MC.pend = null; if (p) p.rej(new Error(e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google.' : 'No se completó el inicio de sesión.')); }
+        });
+      }
+      MC.pend = { res: res, rej: rej };
+      MC.client.requestAccessToken({ prompt: prompt || '' });
+    });
+  }
+  function tokenValido() { return !!MC.token && Date.now() < MC.expira; }
+  function reconectar() {
+    if (MC.recon) return MC.recon;
+    MC.recon = new Promise(function (res, rej) {
+      window.dispatchEvent(new CustomEvent('mc-reconectar', { detail: { ok: function () { MC.recon = null; res(); }, cancel: function () { MC.recon = null; rej(new Error('Sesión de Google no iniciada.')); } } }));
+    });
+    return MC.recon;
+  }
+  function token() {
+    if (tokenValido()) return Promise.resolve(MC.token);
+    return reconectar().then(function () { return MC.token; });
+  }
+  function cerrarSesion() {
+    var t = MC.token; MC.token = null; MC.expira = 0;
+    if (t && window.google && google.accounts && google.accounts.oauth2 && !window.MC_TEST_TOKEN) { try { google.accounts.oauth2.revoke(t, function () {}); } catch (e) {} }
+  }
+
+  // ------------------------------------------------------------ llamadas HTTP
+  function msgGoogle(st, m) {
+    if (st === 403 && /has not been used|disabled/i.test(m)) return 'Falta activar una API en Google Cloud (Sheets, Drive o Calendar). Detalle: ' + m;
+    if (st === 403) return 'Google rechazó el acceso: ' + m;
+    if (st === 404) return 'No encontré el archivo o la hoja. Revisa el enlace de la hoja y que la hayas creado con tu misma cuenta. (' + m + ')';
+    if (st === 429) return 'Google pidió esperar un momento (demasiadas solicitudes). Intenta de nuevo en un minuto.';
+    return m;
+  }
+  function gfetch(url, opt, reintento) {
+    return token().then(function (t) {
+      var o = Object.assign({}, opt || {});
+      o.headers = Object.assign({ Authorization: 'Bearer ' + t }, o.headers || {});
+      return fetch(url, o);
+    }).then(function (r) {
+      if (r.status === 401 && !reintento) { MC.token = null; return gfetch(url, opt, true); }
+      if (r.ok) return r;
+      return r.text().then(function (tx) {
+        var m = tx; try { m = JSON.parse(tx).error.message; } catch (e) {}
+        var e = new Error(msgGoogle(r.status, m)); e.status = r.status; throw e;
+      });
+    }, function () { throw new Error('Sin conexión con Google. Revisa tu Internet.'); });
+  }
+  function gjson(url, opt) { return gfetch(url, opt).then(function (r) { return r.text().then(function (t) { return t ? JSON.parse(t) : null; }); }); }
+
+  // ------------------------------------------------------------ hojas: metadatos, lectura y escritura
+  var HOJAS = ['Pacientes', 'Anamnesis', 'Familia', 'Sesiones', 'Agenda'];
+  function meta() {
+    if (MC.meta) return Promise.resolve(MC.meta);
+    return gjson(U_SHEETS + MC.cfg.sheetId + '?fields=properties(timeZone,locale),sheets.properties(sheetId,title,gridProperties)').then(function (m) {
+      var o = { tz: m.properties.timeZone, locale: m.properties.locale || 'en_US', hojas: {} };
+      m.sheets.forEach(function (s) { o.hojas[s.properties.title] = s.properties; });
+      HOJAS.forEach(function (h) { if (!o.hojas[h]) throw new Error('Este libro no tiene la hoja «' + h + '». ¿Es el libro correcto de Mi Consulta?'); });
+      MC.meta = o; return o;
+    });
+  }
+  function colNum(l) { var n = 0; for (var i = 0; i < l.length; i++) n = n * 26 + l.charCodeAt(i) - 64; return n; }
+  function recorta(a1, p) {                       // Google rechaza rangos que se salen de la hoja: se ajusta al tamaño real
+    var m = /^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(a1); if (!m) return a1;
+    var c1 = colNum(m[1]), r1 = +m[2], c2 = m[3] ? colNum(m[3]) : c1, r2 = m[4] ? +m[4] : r1;
+    if (r1 > p.rowCount || c1 > p.columnCount) return null;
+    return m[1] + r1 + ':' + L(Math.min(c2, p.columnCount)) + Math.min(r2, p.rowCount);
+  }
+  function leer(hoja, a1) {
+    return meta().then(function (m) {
+      var r = recorta(a1, m.hojas[hoja].gridProperties); if (!r) return [];
+      return gjson(U_SHEETS + MC.cfg.sheetId + '/values/' + encodeURIComponent("'" + hoja + "'!" + r) + '?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER').then(function (x) { return x.values || []; });
+    });
+  }
+  function g(r, i) { return r && i >= 0 && i < r.length && r[i] !== undefined && r[i] !== null ? r[i] : ''; }
+  function mapa(hoja, anam) {
+    var k = hoja + (anam ? '#a' : '');
+    if (MC.hdr[k]) return Promise.resolve(MC.hdr[k]);
+    return leer(hoja, 'A1:BZ1').then(function (v) {
+      var m = {}; (v[0] || []).forEach(function (t, i) { var x = String(t); if (anam) x = x.split('\n').pop(); m[x] = i + 1; });
+      MC.hdr[k] = m; return m;
+    });
+  }
+  function L(n) { var s = ''; while (n > 0) { var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function ymd2ser(s) { var p = s.split('-').map(Number); return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(1899, 11, 30)) / 864e5); }
+  function serDia(d) { return new Date(Date.UTC(1899, 11, 30) + d * 864e5).toISOString().slice(0, 10); }
+  function ser2ymd(n) { return typeof n === 'number' ? serDia(Math.floor(n + 1e-7)) : ''; }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function ser2hm(n) { if (typeof n !== 'number') return ''; var t = Math.round(n * 1440) % 1440; return pad(Math.floor(t / 60)) + ':' + pad(t % 60); }
+  function ser2dt(n) { if (typeof n !== 'number' || n > 1e7) return ''; var t = Math.round(n * 1440), d = Math.floor(t / 1440), m = t - d * 1440; return serDia(d) + ' ' + pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function esFecha(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s)); }
+  function sumaDias(s, n) { var p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
+  function normHora(t) { var m = /(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return ''; var h = +m[1], mi = +m[2]; return h > 23 || mi > 59 ? '' : pad(h) + ':' + m[2]; }
+  function minutos(hhmm) { var p = hhmm.split(':'); return +p[0] * 60 + +p[1]; }
+  function txt(v) { return v === null || v === undefined ? '' : String(v); }
+  function partesAhora(tz) {
+    var f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }), o = {};
+    f.formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; }); return o;
+  }
+  function hoy(m) { var p = partesAhora(m.tz); return p.year + '-' + p.month + '-' + p.day; }
+  function ahoraSerial(m) { var p = partesAhora(m.tz); return ymd2ser(p.year + '-' + p.month + '-' + p.day) + (+p.hour * 60 + +p.minute) / 1440; }
+
+  function tieneFmt(v) { return v !== null && typeof v === 'object' && (!!v.fecha || 'hora' in v || !!v.ahora); }
+  function celda(v, m) {
+    if (v === null || v === undefined || v === '') return {};
+    if (typeof v === 'object') {
+      if (v.f) return { userEnteredValue: { formulaValue: v.f } };
+      if (v.fecha) return { userEnteredValue: { numberValue: ymd2ser(v.fecha) }, userEnteredFormat: { numberFormat: { type: 'DATE', pattern: 'dd/mm/yyyy' } } };
+      if ('hora' in v) return { userEnteredValue: { numberValue: v.hora / 1440 }, userEnteredFormat: { numberFormat: { type: 'TIME', pattern: 'hh:mm' } } };
+      if (v.ahora) return { userEnteredValue: { numberValue: ahoraSerial(m) }, userEnteredFormat: { numberFormat: { type: 'DATE_TIME', pattern: 'dd/mm/yyyy hh:mm' } } };
+    }
+    if (typeof v === 'number') return { userEnteredValue: { numberValue: v } };
+    return { userEnteredValue: { stringValue: String(v) } };   // siempre texto literal: nada se interpreta como fórmula
+  }
+  // cambios: [{h:'Hoja', r:fila, vals:{columna:valor}}] -> una sola operación (todo o nada)
+  function escribir(cambios) {
+    return meta().then(function (m) {
+      var reqs = [], fmax = {}, cmax = {};
+      cambios.forEach(function (ch) {
+        var cols = Object.keys(ch.vals).map(Number);
+        if (!cols.length) return;
+        fmax[ch.h] = Math.max(fmax[ch.h] || 0, ch.r); cmax[ch.h] = Math.max(cmax[ch.h] || 0, Math.max.apply(null, cols));
+      });
+      Object.keys(fmax).forEach(function (h) {
+        var p = m.hojas[h].gridProperties, id = m.hojas[h].sheetId;
+        if (p.rowCount < fmax[h]) { reqs.push({ appendDimension: { sheetId: id, dimension: 'ROWS', length: fmax[h] - p.rowCount } }); p.rowCount = fmax[h]; }
+        if (p.columnCount < cmax[h]) { reqs.push({ appendDimension: { sheetId: id, dimension: 'COLUMNS', length: cmax[h] - p.columnCount } }); p.columnCount = cmax[h]; }
+      });
+      cambios.forEach(function (ch) {
+        var cols = Object.keys(ch.vals).map(Number).sort(function (a, b) { return a - b; }), i = 0, id = m.hojas[ch.h].sheetId;
+        while (i < cols.length) {
+          var j = i, tf = tieneFmt(ch.vals[cols[i]]);
+          while (j + 1 < cols.length && cols[j + 1] === cols[j] + 1 && tieneFmt(ch.vals[cols[j + 1]]) === tf) j++;
+          reqs.push({ updateCells: { rows: [{ values: cols.slice(i, j + 1).map(function (c) { return celda(ch.vals[c], m); }) }],
+            fields: tf ? 'userEnteredValue,userEnteredFormat.numberFormat' : 'userEnteredValue',
+            start: { sheetId: id, rowIndex: ch.r - 1, columnIndex: cols[i] - 1 } } });
+          i = j + 1;
+        }
+      });
+      if (!reqs.length) return null;
+      return gjson(U_SHEETS + MC.cfg.sheetId + ':batchUpdate', { method: 'POST', headers: JSONH, body: JSON.stringify({ requests: reqs }) })
+        .catch(function (e) { MC.meta = null; throw e; });
+    });
+  }
+  function filaPorId(hoja, id, max) {
+    if (!id) return Promise.resolve(0);
+    return leer(hoja, 'A2:A' + (max + 1)).then(function (v) { for (var i = 0; i < v.length; i++) if (v[i][0] === id) return i + 2; return 0; });
+  }
+
+  // ------------------------------------------------------------ campos
+  function valorCampo(def, v) {
+    if (v === null || v === undefined || v === '') return '';
+    if (def.type === 'date') return esFecha(v) ? { fecha: v } : '';
+    if (def.type === 'num') { var n = Number(v); return isNaN(n) ? '' : n; }
+    return String(v);
+  }
+  function leerCampo(def, v) {
+    if (v === null || v === undefined) return '';
+    if (def.type === 'date' && typeof v === 'number') return ser2ymd(v);
+    return v;
+  }
+
+  // ------------------------------------------------------------ lectura
+  function listaPacientes() {
+    return Promise.all([mapa('Pacientes', false), leer('Pacientes', 'A2:BZ' + (MAX_PAC + 1))]).then(function (x) {
+      var m = x[0], out = [];
+      x[1].forEach(function (r) {
+        var nombre = txt(g(r, m['Nombre completo'] - 1)); if (!nombre) return;
+        out.push({ id: r[0], nombre: nombre, estado: txt(g(r, m['Estado'] - 1)), edad: g(r, m['Edad (auto)'] - 1), telefono: txt(g(r, m['Teléfono'] - 1)),
+          sesiones: g(r, m['Sesiones realizadas (auto)'] - 1), ultima: ser2ymd(g(r, m['Última sesión (auto)'] - 1)),
+          proxima: ser2dt(g(r, m['Próxima cita (auto)'] - 1)), alerta: txt(g(r, m['Alerta (auto)'] - 1)) });
+      });
+      return out;
+    });
+  }
+  function api_init() {
+    return meta().then(function (m) {
+      return listaPacientes().then(function (p) { return { hoy: hoy(m), config: { duracion: DURACION, calendar: opciones().calendar }, esquema: ESQUEMA, pacientes: p }; });
+    });
+  }
+  function leerAgenda(nombres) {
+    return leer('Agenda', 'A2:K' + (MAX_AGE + 1)).then(function (v) {
+      var out = [];
+      v.forEach(function (r, i) {
+        if (typeof g(r, 0) !== 'number' || !g(r, 2)) return;
+        out.push({ fila: i + 2, fecha: ser2ymd(r[0]), hora: ser2hm(g(r, 1)), id: r[2], paciente: txt(g(r, 3)) || (nombres && nombres[r[2]]) || '',
+          duracion: Number(g(r, 4)) || DURACION, modalidad: txt(g(r, 5)), estado: txt(g(r, 6)) || 'Pendiente', obs: txt(g(r, 7)), aviso: txt(g(r, 9)), evento: txt(g(r, 10)) });
+      });
+      return out;
+    });
+  }
+  function nombresPac() {
+    return leer('Pacientes', 'A2:C' + (MAX_PAC + 1)).then(function (v) { var o = {}; v.forEach(function (r) { if (g(r, 2) !== '') o[r[0]] = String(r[2]); }); return o; });
+  }
+  function api_agenda(desde, hasta) {
+    return nombresPac().then(leerAgenda).then(function (c) {
+      c = c.filter(function (x) { return x.fecha >= desde && x.fecha <= hasta; });
+      c.sort(function (a, b) { return (a.fecha + a.hora) < (b.fecha + b.hora) ? -1 : 1; });
+      return { citas: c };
+    });
+  }
+  function api_getPaciente(id) {
+    return filaPorId('Pacientes', id, MAX_PAC).then(function (fila) {
+      if (!fila) throw new Error('Paciente no encontrado.');
+      return Promise.all([mapa('Pacientes', false), mapa('Anamnesis', true), leer('Pacientes', 'A' + fila + ':BZ' + fila), filaPorId('Anamnesis', id, MAX_PAC),
+        leer('Familia', 'A2:J' + (MAX_FAM + 1)), leer('Sesiones', 'A2:O' + FILA_MAX_SES), nombresPac()]).then(function (x) {
+        var mp = x[0], ma = x[1], rp = x[2][0] || [], fa = x[3], nom = x[6];
+        var ficha = {}; ESQUEMA.paciente.forEach(function (d) { ficha[d.key] = leerCampo(d, g(rp, mp[d.key] - 1)); });
+        var auto = {};
+        ['Edad (auto)', 'Sesiones realizadas (auto)', 'Presenciales (auto)', 'En línea (auto)', 'Sesiones este mes (auto)', 'Alerta (auto)'].forEach(function (k) { auto[k] = g(rp, mp[k] - 1); });
+        auto['Última sesión (auto)'] = ser2ymd(g(rp, mp['Última sesión (auto)'] - 1));
+        auto['Próxima cita (auto)'] = ser2dt(g(rp, mp['Próxima cita (auto)'] - 1));
+        var famRows = x[4], ses = x[5];
+        var familia = [];
+        famRows.forEach(function (r) { if (r[0] === id) familia.push({ nombre: txt(g(r, 2)), parentesco: txt(g(r, 3)), edad: g(r, 4), ocupacion: txt(g(r, 5)), telefono: txt(g(r, 6)), vive: txt(g(r, 7)), autorizado: txt(g(r, 8)), obs: txt(g(r, 9)) }); });
+        var sesiones = [];
+        ses.forEach(function (r) {
+          if (g(r, 2) !== id) return;
+          sesiones.push({ id: r[0], fecha: ser2ymd(g(r, 1)), n: g(r, 4), modalidad: txt(g(r, 5)), duracion: g(r, 6), estado: txt(g(r, 7)), notas: txt(g(r, 8)), objetivo: txt(g(r, 9)),
+            intervenciones: txt(g(r, 10)), acuerdos: txt(g(r, 11)), tinta: idsTinta(g(r, 14)) });
+        });
+        sesiones.sort(function (a, b) { return a.fecha === b.fecha ? (a.id < b.id ? 1 : -1) : (a.fecha < b.fecha ? 1 : -1); });
+        var pAnam = fa ? leer('Anamnesis', 'A' + fa + ':BZ' + fa) : Promise.resolve([[]]);
+        return Promise.all([pAnam, leerAgenda(nom)]).then(function (y) {
+          var anam = {}; if (fa) ESQUEMA.anamnesis.forEach(function (d) { anam[d.key] = leerCampo(d, g(y[0][0] || [], ma[d.key] - 1)); });
+          var citas = y[1].filter(function (c) { return c.id === id; }).sort(function (a, b) { return (a.fecha + a.hora) < (b.fecha + b.hora) ? 1 : -1; }).slice(0, 60);
+          return { id: id, ficha: ficha, auto: auto, anamnesis: anam, familia: familia, sesiones: sesiones, citas: citas };
+        });
+      });
+    });
+  }
+  function idsTinta(v) { return String(v || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  // ------------------------------------------------------------ paciente
+  function api_guardarPaciente(p) {
+    var ficha = p.ficha || {}, nombre = txt(ficha['Nombre completo']).trim();
+    if (!nombre) return Promise.reject(new Error('Falta el nombre completo.'));
+    return Promise.all([mapa('Pacientes', false), mapa('Anamnesis', true)]).then(function (mm) {
+      var mp = mm[0], ma = mm[1];
+      return leer('Pacientes', 'A2:' + L(mp['Nombre completo']) + (MAX_PAC + 1)).then(function (v) {
+        var fila = 0, norm = function (s) { return String(s).trim().toLowerCase(); };
+        if (p.id) { for (var i = 0; i < v.length; i++) if (v[i][0] === p.id) { fila = i + 2; break; } if (!fila) throw new Error('No encuentro al paciente ' + p.id + '.'); }
+        for (var k = 0; k < v.length; k++) {
+          var nm = g(v[k], mp['Nombre completo'] - 1);
+          if (nm !== '' && norm(nm) === norm(nombre) && v[k][0] !== p.id) throw new Error('Ya existe un paciente llamado «' + nombre + '». Agrega una inicial o número para distinguirlos.');
+        }
+        if (!fila) {
+          for (var j = 0; j < MAX_PAC; j++) { if (g(v[j] || [], mp['Nombre completo'] - 1) === '') { fila = j + 2; break; } }
+          if (!fila) throw new Error('Se llegó al límite de ' + MAX_PAC + ' pacientes.');
+        }
+        return leer('Pacientes', 'A' + fila).then(function (c) {
+          var id = g(c[0] || [], 0); if (!id) throw new Error('La hoja Pacientes no tiene el ID de la fila ' + fila + '.');
+          var vp = {}; ESQUEMA.paciente.forEach(function (d) { var x = ficha[d.key]; if (d.key === 'Estado' && !x) x = 'Activo'; vp[mp[d.key]] = valorCampo(d, x); });
+          return Promise.all([filaPorId('Anamnesis', id, MAX_PAC), p.familia ? leer('Familia', 'A2:A' + (MAX_FAM + 1)) : Promise.resolve(null)]).then(function (y) {
+            var fa = y[0]; if (!fa) throw new Error('La hoja Anamnesis no tiene la fila de ' + id + '.');
+            var va = {}; ESQUEMA.anamnesis.forEach(function (d) { va[ma[d.key]] = valorCampo(d, (p.anamnesis || {})[d.key]); });
+            var cambios = [{ h: 'Pacientes', r: fila, vals: vp }, { h: 'Anamnesis', r: fa, vals: va }];
+            if (p.familia) {
+              var rows = y[1], libres = [], plan = {};
+              for (var r = 0; r < MAX_FAM; r++) {
+                var a = g(rows[r] || [], 0);
+                if (a === id) { plan[r + 2] = { 1: '', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '', 9: '', 10: '' }; libres.push(r + 2); }
+                else if (a === '') libres.push(r + 2);
+              }
+              var limpia = p.familia.filter(function (f) { return txt(f.nombre).trim(); });
+              if (limpia.length > libres.length) throw new Error('La hoja Familia no tiene espacio suficiente.');
+              limpia.forEach(function (f, q) {
+                var e = f.edad === '' || f.edad === null || f.edad === undefined ? '' : Number(f.edad);
+                plan[libres[q]] = { 1: id, 3: txt(f.nombre).trim(), 4: txt(f.parentesco), 5: isNaN(e) ? '' : e, 6: txt(f.ocupacion), 7: txt(f.telefono), 8: txt(f.vive), 9: txt(f.autorizado), 10: txt(f.obs) };
+              });
+              Object.keys(plan).forEach(function (rr) { cambios.push({ h: 'Familia', r: +rr, vals: plan[rr] }); });
+            }
+            return escribir(cambios).then(function () { return { id: id }; });
+          });
+        });
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ notas a mano (Drive)
+  function carpetaNotas() {
+    if (MC.carpeta) return Promise.resolve(MC.carpeta);
+    var q = "name='" + CARPETA + "' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+    return gjson(U_DRIVE + '?q=' + encodeURIComponent(q) + '&fields=files(id)&spaces=drive').then(function (r) {
+      if (r.files && r.files.length) return r.files[0].id;
+      return gjson(U_DRIVE + '?fields=id', { method: 'POST', headers: JSONH, body: JSON.stringify({ name: CARPETA, mimeType: 'application/vnd.google-apps.folder' }) }).then(function (f) { return f.id; });
+    }).then(function (id) { MC.carpeta = id; return id; });
+  }
+  function subirPng(carpeta, nombre, dataUrl) {
+    var m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(String(dataUrl));
+    if (!m) return Promise.reject(new Error('Imagen de nota a mano no válida.'));
+    if (m[1].length > 8e6) return Promise.reject(new Error('La página dibujada es demasiado grande.'));
+    var bin = atob(m[1]), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var b = 'mcb' + Date.now() + Math.floor(Math.random() * 1e6);
+    var body = new Blob(['--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: nombre, parents: [carpeta], mimeType: 'image/png' }) +
+      '\r\n--' + b + '\r\nContent-Type: image/png\r\n\r\n', bytes, '\r\n--' + b + '--']);
+    return gjson(U_UPLOAD + '?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: body }).then(function (f) { return f.id; });
+  }
+  function subirTinta(idSes, imgs) {
+    if (!imgs || !imgs.length) return Promise.resolve([]);
+    if (imgs.length > 20) return Promise.reject(new Error('Máximo 20 páginas a mano por sesión.'));
+    return carpetaNotas().then(function (c) {
+      var ids = [], cadena = Promise.resolve();
+      imgs.forEach(function (d, k) { cadena = cadena.then(function () { return subirPng(c, idSes + '_' + Date.now() + '_' + (k + 1) + '.png', d).then(function (id) { ids.push(id); }); }); });
+      return cadena.then(function () { return ids; });
+    });
+  }
+  function api_imagen(idArchivo) {
+    return leer('Sesiones', 'O2:O' + FILA_MAX_SES).then(function (v) {
+      var ok = v.some(function (r) { return idsTinta(g(r, 0)).indexOf(idArchivo) >= 0; });
+      if (!ok) throw new Error('Imagen no encontrada.');
+      return gfetch(U_DRIVE + '/' + encodeURIComponent(idArchivo) + '?alt=media');
+    }).then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (res, rej) { var f = new FileReader(); f.onload = function () { res({ data: f.result }); }; f.onerror = function () { rej(new Error('No se pudo leer la imagen.')); }; f.readAsDataURL(b); });
+    });
+  }
+
+  // ------------------------------------------------------------ sesiones
+  // Google interpreta las fórmulas según la configuración regional de la hoja: en locales con coma decimal (es_CL, es_ES…) el separador es ';'
+  function sepFormula(m) {
+    try { return new Intl.NumberFormat(String(m.locale).replace('_', '-')).format(1.5).indexOf(',') >= 0 ? ';' : ','; } catch (e) { return ','; }
+  }
+  function fx(f, m) {
+    if (sepFormula(m) === ',') return f;
+    var o = '', q = false;
+    for (var i = 0; i < f.length; i++) { var c = f[i]; if (c === '"') q = !q; o += (c === ',' && !q) ? ';' : c; }
+    return o;
+  }
+  function formulasSesion(r, m) {
+    var F = function (x) { return fx(x, m); };
+    return {
+      d: F('=IF($C' + r + '="","",IFERROR(INDEX(Pacientes!$C$2:$C$301,MATCH($C' + r + ',Pacientes!$A$2:$A$301,0)),"¿ID?"))'),
+      e: F('=IF(OR($B' + r + '="",$C' + r + '="",$H' + r + '="Anulada"),"",COUNTIFS($C$2:$C$10001,$C' + r + ',$B$2:$B$10001,"<"&$B' + r + ',$H$2:$H$10001,"<>Anulada")+COUNTIFS($C$2:$C' + r + ',$C' + r + ',$B$2:$B' + r + ',$B' + r + ',$H$2:$H' + r + ',"<>Anulada"))'),
+      n: F('=IF($E' + r + '="","",$C' + r + '&"-"&$E' + r + ')')
+    };
+  }
+  function api_guardarSesion(s) {
+    if (!esFecha(s.fecha)) return Promise.reject(new Error('La fecha de la sesión no es válida.'));
+    if (ESQUEMA.listas.modalidad.indexOf(s.modalidad) < 0) return Promise.reject(new Error('Elige la modalidad.'));
+    var dur = Number(s.duracion) || DURACION;
+    return meta().then(function (m) {
+      return filaPorId('Pacientes', s.idPaciente, MAX_PAC).then(function (fp) {
+        if (!fp) throw new Error('Paciente no válido.');
+        return leer('Sesiones', 'A1:C' + FILA_MAX_SES);
+      }).then(function (col) {
+        var fila = 0, idSes = s.id || '';
+        if (idSes) {
+          for (var i = 1; i < col.length; i++) if (g(col[i], 0) === idSes) { fila = i + 1; break; }
+          if (!fila) throw new Error('No encuentro la sesión ' + idSes + '.');
+          if (g(col[fila - 1], 2) !== s.idPaciente) throw new Error('La sesión pertenece a otro paciente.');
+        } else {
+          var max = 0; for (var k = 1; k < col.length; k++) { var mm = /^S(\d+)$/.exec(String(g(col[k], 0))); if (mm) max = Math.max(max, +mm[1]); }
+          idSes = 'S' + ('000' + (max + 1)).slice(-4);
+          fila = Math.max(col.length, 1) + 1;
+          if (fila > FILA_MAX_SES) throw new Error('La hoja Sesiones está llena.');
+        }
+        var actualesP = idSes && s.id ? leer('Sesiones', 'O' + fila).then(function (c) { return idsTinta(g(c[0] || [], 0)); }) : Promise.resolve([]);
+        return actualesP.then(function (actuales) {
+          var quitar = (s.tintaQuitar || []).filter(function (x) { return actuales.indexOf(x) >= 0; });
+          return subirTinta(idSes, s.tinta).then(function (nuevas) {           // primero las imágenes: si falla, no se escribe nada
+            var vals = { 2: { fecha: s.fecha }, 6: s.modalidad, 7: dur, 8: s.estado === 'Anulada' ? 'Anulada' : 'Realizada', 9: txt(s.notas), 10: txt(s.objetivo), 11: txt(s.intervenciones), 12: txt(s.acuerdos) };
+            if (!s.id) { var f = formulasSesion(fila, m); vals[1] = idSes; vals[3] = s.idPaciente; vals[4] = { f: f.d }; vals[5] = { f: f.e }; vals[13] = { ahora: 1 }; vals[14] = { f: f.n }; }
+            if (quitar.length || nuevas.length) vals[COL_TINTA] = actuales.filter(function (x) { return quitar.indexOf(x) < 0; }).concat(nuevas).join(',');
+            var cambios = [{ h: 'Sesiones', r: fila, vals: vals }];
+            if (!MC.tintaHdr) { var hd = {}; hd[COL_TINTA] = 'Notas a mano (archivos)'; cambios.push({ h: 'Sesiones', r: 1, vals: hd }); }
+            return escribir(cambios).then(function () {
+              MC.tintaHdr = true;
+              quitar.forEach(function (x) { gjson(U_DRIVE + '/' + encodeURIComponent(x), { method: 'PATCH', headers: JSONH, body: JSON.stringify({ trashed: true }) }).catch(function () {}); });
+              return leer('Sesiones', 'E' + fila).then(function (e) { return { idSesion: idSes, fila: fila, n: g(e[0] || [], 0) }; });
+            });
+          });
+        });
+      }).then(function (res) {
+        var pasos = Promise.resolve();
+        if (s.citaFila) pasos = pasos.then(function () { return marcarCita(s.citaFila, s.idPaciente, s.fecha); }).catch(function () {});
+        if (s.proxima && s.proxima.fecha) {
+          pasos = pasos.then(function () {
+            return crearCitas({ fecha: s.proxima.fecha, hora: s.proxima.hora, idPaciente: s.idPaciente, duracion: dur, modalidad: s.modalidad, estado: 'Pendiente', obs: '', repetir: 0, forzar: !!s.proxima.forzar })
+              .then(function (r) { res.proxima = r; }, function (e) { res.proxima = { guardada: false, error: e.message }; });
+          });
+        }
+        return pasos.then(function () { return res; });
+      });
+    });
+  }
+  function marcarCita(fila, id, fecha) {
+    return leer('Agenda', 'A' + fila + ':C' + fila).then(function (v) {
+      var r = v[0] || [];
+      if (g(r, 2) === id && ser2ymd(g(r, 0)) === fecha) return escribir([{ h: 'Agenda', r: fila, vals: { 7: 'Realizada' } }]);
+    });
+  }
+  function api_anularSesion(idSes, anular) {
+    return leer('Sesiones', 'A1:A' + FILA_MAX_SES).then(function (v) {
+      for (var i = 1; i < v.length; i++) if (g(v[i], 0) === idSes) return escribir([{ h: 'Sesiones', r: i + 1, vals: { 8: anular ? 'Anulada' : 'Realizada' } }]).then(function () { return {}; });
+      throw new Error('No encuentro la sesión.');
+    });
+  }
+
+  // ------------------------------------------------------------ agenda
+  function conflictos(citas, fecha, hora, dur, ignorar) {
+    var ini = minutos(hora), fin = ini + dur;
+    return citas.filter(function (x) {
+      if (x.fila === ignorar || x.fecha !== fecha || x.estado === 'Cancelada' || !x.hora) return false;
+      var a = minutos(x.hora), b = a + x.duracion; return ini < b && a < fin;
+    });
+  }
+  function api_guardarCita(c) { return crearCitas(c); }
+  function crearCitas(c) {
+    if (!esFecha(c.fecha)) return Promise.reject(new Error('La fecha de la cita no es válida.'));
+    var hora = normHora(c.hora); if (!hora) return Promise.reject(new Error('Falta la hora (por ejemplo 15:30).'));
+    var dur = Number(c.duracion) || DURACION;
+    return Promise.all([filaPorId('Pacientes', c.idPaciente, MAX_PAC), nombresPac()]).then(function (x) {
+      if (!x[0]) throw new Error('Paciente no válido.');
+      return Promise.all([leerAgenda(x[1]), leer('Agenda', 'A2:C' + (MAX_AGE + 1))]);
+    }).then(function (y) {
+      var todas = y[0], filas3 = y[1];
+      var repetir = Math.max(0, Math.min(Number(c.repetir) || 0, 52)), fechas = [];
+      for (var k = 0; k <= repetir; k++) fechas.push(sumaDias(c.fecha, 7 * k));
+      if (c.fila) fechas = [c.fecha];
+      if (!c.forzar) {
+        var conf = [];
+        fechas.forEach(function (f) { conflictos(todas, f, hora, dur, c.fila || 0).forEach(function (q) { conf.push({ fecha: q.fecha, hora: q.hora, paciente: q.paciente }); }); });
+        if (conf.length) return { conflictos: conf, guardada: false };
+      }
+      var libres = [];
+      for (var i = 0; i < MAX_AGE; i++) { var r = filas3[i] || []; if (g(r, 0) === '' && g(r, 2) === '') libres.push(i + 2); }
+      var cambios = [], filas = [];
+      var verif = c.fila ? leer('Agenda', 'A' + c.fila + ':C' + c.fila) : Promise.resolve(null);
+      return verif.then(function (v) {
+        if (c.fila) {
+          var r0 = (v && v[0]) || [];
+          if (g(r0, 2) !== (c.idOriginal || c.idPaciente) || ser2ymd(g(r0, 0)) !== (c.fechaOriginal || c.fecha)) throw new Error('La agenda cambió mientras tanto. Recarga e inténtalo de nuevo.');
+        }
+        fechas.forEach(function (f) {
+          var fila = c.fila; if (!fila) { fila = libres.shift(); if (!fila) throw new Error('La hoja Agenda está llena.'); }
+          var vals = { 1: { fecha: f }, 2: { hora: minutos(hora) }, 3: c.idPaciente, 5: dur, 6: txt(c.modalidad), 7: txt(c.estado) || 'Pendiente', 8: txt(c.obs) };
+          if (!c.fila) vals[11] = '';
+          cambios.push({ h: 'Agenda', r: fila, vals: vals }); filas.push(fila);
+        });
+        return escribir(cambios);
+      }).then(function () {
+        var avisos = [], cad = Promise.resolve();
+        filas.forEach(function (fila) { cad = cad.then(function () { return syncCita(fila); }).then(function (w) { if (w) avisos.push(w); }); });
+        return cad.then(function () { return { guardada: true, filas: filas, avisos: avisos.slice(0, 3) }; });
+      });
+    });
+  }
+  function api_estadoCita(fila, id, fecha, estado) {
+    if (ESQUEMA.listas.estadoCita.indexOf(estado) < 0) return Promise.reject(new Error('Estado no válido.'));
+    return leer('Agenda', 'A' + fila + ':C' + fila).then(function (v) {
+      var r = v[0] || [];
+      if (g(r, 2) !== id || ser2ymd(g(r, 0)) !== fecha) throw new Error('La agenda cambió. Recarga e inténtalo de nuevo.');
+      return escribir([{ h: 'Agenda', r: fila, vals: { 7: estado } }]);
+    }).then(function () { return syncCita(fila); }).then(function (w) { return { aviso: w || '' }; });
+  }
+
+  // ------------------------------------------------------------ Google Calendar
+  function tituloEvento(nombre) {
+    var t = opciones().titulo;
+    if (t === 'completo') return 'Sesión – ' + nombre;
+    if (t === 'generico') return 'Atención psicológica';
+    var ini = String(nombre).replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 3).map(function (p) { return p.charAt(0).toUpperCase(); }).join('.') + '.';
+    return 'Sesión – ' + ini;
+  }
+  function syncCita(fila) {
+    if (!opciones().calendar) return Promise.resolve('');
+    return Promise.all([meta(), leer('Agenda', 'A' + fila + ':K' + fila), nombresPac()]).then(function (x) {
+      var m = x[0], r = (x[1][0]) || [], idEv = txt(g(r, 10));
+      if (g(r, 6) === 'Cancelada') {
+        if (!idEv) return '';
+        return gfetch(U_CAL + '/' + encodeURIComponent(idEv), { method: 'DELETE' }).catch(function (e) { if (e.status !== 404 && e.status !== 410) throw e; })
+          .then(function () { return escribir([{ h: 'Agenda', r: fila, vals: { 11: '' } }]); }).then(function () { return ''; });
+      }
+      var hora = ser2hm(g(r, 1)), dia = ser2ymd(g(r, 0));
+      if (!dia || !hora || !g(r, 2)) return '';
+      var d = dia.split('-').map(Number), hm = hora.split(':').map(Number), dur = Number(g(r, 4)) || DURACION;
+      var ini = dia + 'T' + hora + ':00', fin = new Date(Date.UTC(d[0], d[1] - 1, d[2], hm[0], hm[1]) + dur * 60000).toISOString().slice(0, 19);
+      var cuerpo = { summary: tituloEvento(txt(g(r, 3)) || x[2][r[2]] || ''), description: 'Modalidad: ' + (txt(g(r, 5)) || 'sin dato'), start: { dateTime: ini, timeZone: m.tz }, end: { dateTime: fin, timeZone: m.tz } };
+      var crear = function () {
+        return gjson(U_CAL, { method: 'POST', headers: JSONH, body: JSON.stringify(cuerpo) }).then(function (ev) { return escribir([{ h: 'Agenda', r: fila, vals: { 11: ev.id } }]); });
+      };
+      if (idEv) return gjson(U_CAL + '/' + encodeURIComponent(idEv), { method: 'PATCH', headers: JSONH, body: JSON.stringify(cuerpo) }).catch(function (e) { if (e.status === 404 || e.status === 410) return crear(); throw e; }).then(function () { return ''; });
+      return crear().then(function () { return ''; });
+    }).catch(function (e) { return 'La cita se guardó, pero no pude copiarla a Google Calendar (' + e.message + ').'; });
+  }
+  function sincronizarTodas() {
+    return Promise.all([meta(), nombresPac()]).then(function (x) {
+      return leerAgenda(x[1]).then(function (c) {
+        var h = hoy(x[0]), n = 0, fallos = 0, cad = Promise.resolve();
+        c.filter(function (q) { return q.fecha >= h; }).forEach(function (q) { cad = cad.then(function () { return syncCita(q.fila); }).then(function (w) { if (w) fallos++; else n++; }); });
+        return cad.then(function () { return { revisadas: n, problemas: fallos }; });
+      });
+    });
+  }
+
+  // reescribe D, E y N de todas las sesiones (arregla fórmulas guardadas con el separador equivocado)
+  function repararSesiones() {
+    return meta().then(function (m) {
+      return leer('Sesiones', 'A1:A' + FILA_MAX_SES).then(function (col) {
+        var cambios = [];
+        for (var i = 1; i < col.length; i++) if (g(col[i], 0)) { var f = formulasSesion(i + 1, m); cambios.push({ h: 'Sesiones', r: i + 1, vals: { 4: { f: f.d }, 5: { f: f.e }, 14: { f: f.n } } }); }
+        if (!cambios.length) return { filas: 0 };
+        return escribir(cambios).then(function () { return { filas: cambios.length }; });
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ interfaz con la app
+  var API = { api_init: api_init, api_agenda: api_agenda, api_getPaciente: api_getPaciente, api_guardarPaciente: api_guardarPaciente, api_guardarSesion: api_guardarSesion,
+    api_anularSesion: api_anularSesion, api_guardarCita: api_guardarCita, api_estadoCita: api_estadoCita, api_imagen: api_imagen, api_sincronizarTodas: sincronizarTodas, api_repararSesiones: repararSesiones };
+  var cola = Promise.resolve();
+  function llamar(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (!API[fn]) return Promise.reject(new Error('Función desconocida: ' + fn));
+    var run = function () { return API[fn].apply(null, args); };
+    if (/^api_(guardar|anular|estado|sincronizar)/.test(fn)) { var p = cola.then(run, run); cola = p.catch(function () {}); return p; }   // las escrituras van de una en una
+    return run();
+  }
+  window.MCB = { api: llamar, leerCfg: leerCfg, guardarCfg: guardarCfg, borrarCfg: borrarCfg, opciones: opciones, guardarOpciones: guardarOpciones, idHoja: idHoja, pedirToken: pedirToken,
+    cerrarSesion: cerrarSesion, tokenValido: tokenValido,
+    refrescarSiHaceFalta: function () { if (window.MC_TEST_TOKEN || !MC.cfg || !MC.token || MC.pend) return; if (MC.expira - Date.now() < 10 * 60e3) pedirToken('').catch(function () {}); }, setCfg: function (c) { MC.cfg = c; MC.meta = null; MC.hdr = {}; MC.carpeta = null; MC.client = null; }, SCOPES: SCOPES };
+})();
+
+</script>
+<script>
+// ---------------------------------------------------------------- utilidades
+var S = { init: null, view: '', pacDet: null, tab: 'sesiones', agDia: null, buscar: '', todos: false, archivados: false };
+var DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+var DIASL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+function h(tag, attrs) {
+  var el = document.createElement(tag);
+  for (var k in (attrs || {})) {
+    var v = attrs[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, c) {
+  if (c === null || c === undefined || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function (x) { add(el, x); }); return; }
+  el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+}
+function api(fn) { return MCB.api.apply(null, arguments); }
+function toast(msg, ms) {
+  var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, ms || 3200);
+}
+function modal(contenido) {
+  var m = document.getElementById('modal'), b = document.getElementById('modalbox');
+  b.textContent = ''; add(b, contenido); m.style.display = 'flex';
+}
+function cerrarModal() { document.getElementById('modal').style.display = 'none'; }
+function confirmar(msg, ok, peligro) {
+  return new Promise(function (res) {
+    modal([h('p', { style: 'font-size:1.1rem;white-space:pre-wrap' }, msg),
+      h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px' },
+        h('button', { class: 'b sec', onclick: function () { cerrarModal(); res(false); } }, 'Cancelar'),
+        h('button', { class: 'b' + (peligro ? ' bad' : ''), onclick: function () { cerrarModal(); res(true); } }, ok || 'Aceptar'))]);
+  });
+}
+function aviso(msg) { modal([h('p', { style: 'font-size:1.1rem;white-space:pre-wrap' }, msg), h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { class: 'b', onclick: cerrarModal }, 'Entendido'))]); }
+function pdate(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+function addDias(s, n) { var d = pdate(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function fmt(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; }
+function fmtL(s) { var d = pdate(s); return DIASL[d.getUTCDay()] + ' ' + fmt(s); }
+function lunes(s) { var d = pdate(s); return addDias(s, -((d.getUTCDay() + 6) % 7)); }
+function fmtHM(s) { return s ? fmt(s.slice(0, 10)) + ' ' + s.slice(11) : ''; }
+function nombreCorto(n) { return n; }
+function pacById(id) { return S.init.pacientes.filter(function (p) { return p.id === id; })[0]; }
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function ocupado(btns, on) { btns.forEach(function (b) { b.disabled = on; }); }
+function nav(v) {
+  S.view = v;
+  document.body.classList.toggle('sinsesion', v === 'cfg' || v === 'entrar');
+  ['hoy', 'pac', 'age'].forEach(function (k) { document.getElementById('n-' + k).className = (k === v || (k === 'pac' && v.indexOf('pac') === 0)) ? 'on' : ''; });
+  document.getElementById('app').textContent = '';
+  window.scrollTo(0, 0);
+}
+function cargando() { document.getElementById('app').textContent = ''; document.getElementById('app').appendChild(h('div', { class: 'empty' }, 'Cargando…')); }
+function falla(e) { document.getElementById('app').textContent = ''; add(document.getElementById('app'), h('div', { class: 'card' }, h('b', {}, 'Ocurrió un problema'), h('p', {}, e.message), h('button', { class: 'b', onclick: function () { arrancar(); } }, 'Reintentar'))); }
+function recargarPacientes() { return api('api_init').then(function (r) { S.init = r; }); }
+
+// ---------------------------------------------------------------- campos de formulario
+function campo(def, valor) {
+  var el;
+  if (def.type === 'select') {
+    el = h('select', {}, h('option', { value: '' }, '—'), def.options.map(function (o) { return h('option', { value: o }, o); }));
+    el.value = valor || '';
+  } else if (def.type === 'textarea') {
+    el = h('textarea', { rows: 4 }); el.value = valor || '';
+  } else if (def.type === 'date') {
+    el = h('input', { type: 'date' }); el.value = valor || '';
+  } else if (def.type === 'num') {
+    el = h('input', { type: 'number', inputmode: 'numeric', min: 0 }); el.value = valor === '' || valor === undefined ? '' : valor;
+  } else {
+    el = h('input', { type: 'text' }); el.value = valor || '';
+  }
+  return { def: def, el: el, wrap: h('div', {}, h('label', {}, def.label), el), get: function () { return el.value; } };
+}
+function seccionesForm(defs, valores, abrir) {
+  var orden = [], por = {};
+  defs.forEach(function (d) { if (!por[d.section]) { por[d.section] = []; orden.push(d.section); } por[d.section].push(d); });
+  var campos = [], nodos = [];
+  orden.forEach(function (sec, i) {
+    var grid = h('div', { class: 'grid' });
+    por[sec].forEach(function (d) {
+      var c = campo(d, valores[d.key]); campos.push(c);
+      if (d.type === 'textarea') c.wrap.style.gridColumn = '1 / -1';
+      grid.appendChild(c.wrap);
+    });
+    nodos.push(h('details', { open: abrir && i === 0 }, h('summary', {}, sec), h('div', {}, grid)));
+  });
+  return { campos: campos, nodos: nodos };
+}
+function recoger(campos) { var o = {}; campos.forEach(function (c) { o[c.def.key] = c.get(); }); return o; }
+
+// ---------------------------------------------------------------- HOY
+function vistaHoy() {
+  nav('hoy'); cargando();
+  api('api_agenda', S.init.hoy, S.init.hoy).then(function (r) {
+    var app = document.getElementById('app'); app.textContent = '';
+    add(app, [h('h2', {}, 'Hoy · ' + fmtL(S.init.hoy)),
+      h('div', { class: 'row' },
+        h('button', { class: 'b', onclick: function () { editarFicha(null); } }, '+ Nuevo paciente'),
+        h('button', { class: 'b sec', onclick: function () { formCita(null, S.init.hoy); } }, '+ Nueva cita'),
+        h('button', { class: 'b sec', onclick: function () { S.todos = false; S.buscar = ''; vistaPacientes(); } }, 'Buscar paciente')),
+      h('h3', {}, 'Citas de hoy'),
+      r.citas.length ? r.citas.map(tarjetaCita) : h('div', { class: 'card empty' }, 'No hay citas para hoy.')]);
+    var al = S.init.pacientes.filter(function (p) { return p.alerta && p.estado === 'Activo'; });
+    if (al.length) add(app, [h('h3', {}, 'Alertas'), al.map(function (p) {
+      return h('div', { class: 'card', onclick: function () { abrirPaciente(p.id); }, style: 'cursor:pointer' },
+        h('b', {}, p.nombre), h('div', { class: 'mut' }, p.alerta + (p.ultima ? ' · última sesión ' + fmt(p.ultima) : '')));
+    })]);
+  }).catch(falla);
+}
+function tarjetaCita(c, alRefrescar) {
+  var sel = h('select', { style: 'width:auto;min-height:44px' }, S.init.esquema.listas.estadoCita.map(function (e) { return h('option', { value: e }, e); }));
+  sel.value = c.estado;
+  sel.addEventListener('change', function () {
+    api('api_estadoCita', c.fila, c.id, c.fecha, sel.value).then(function (r) {
+      toast('Estado actualizado'); if (r.aviso) aviso(r.aviso); c.estado = sel.value;
+    }).catch(function (e) { aviso(e.message); sel.value = c.estado; });
+  });
+  var cuerpo = [h('div', { class: 'row' },
+    h('b', { style: 'font-size:1.2rem' }, c.hora || '—'), h('span', { class: 'grow' }, h('b', {}, c.paciente), ' ', h('span', { class: 'mut' }, c.duracion + ' min · ' + (c.modalidad || 'sin modalidad'))),
+    sel)];
+  if (c.aviso) cuerpo.push(h('div', {}, h('span', { class: 'pill w' }, c.aviso)));
+  if (c.obs) cuerpo.push(h('div', { class: 'mut' }, c.obs));
+  cuerpo.push(h('div', { class: 'row', style: 'margin-top:8px' },
+    h('button', { class: 'b sm', onclick: function () { formSesion(c.id, null, c); } }, 'Registrar sesión'),
+    h('button', { class: 'b sm sec', onclick: function () { abrirPaciente(c.id); } }, 'Abrir ficha'),
+    h('button', { class: 'b sm sec', onclick: function () { formCita(c); } }, 'Editar cita')));
+  return h('div', { class: 'card' }, cuerpo);
+}
+
+// ---------------------------------------------------------------- PACIENTES
+function vistaPacientes() {
+  nav('pac');
+  var app = document.getElementById('app');
+  var q = h('input', { type: 'search', placeholder: 'Buscar por nombre…', value: S.buscar });
+  var lista = h('div', {});
+  function pinta() {
+    lista.textContent = '';
+    var t = norm(S.buscar.trim());
+    if (!t && !S.todos) { add(lista, h('div', { class: 'card empty' }, 'Escribe un nombre para buscar, o presiona «Mostrar todos los pacientes».')); return; }
+    var r = S.init.pacientes.filter(function (p) {
+      return (S.archivados || p.estado === 'Activo') && (!t || norm(p.nombre).indexOf(t) >= 0);
+    }).sort(function (a, b) { return norm(a.nombre) < norm(b.nombre) ? -1 : 1; });
+    if (!r.length) { add(lista, h('div', { class: 'card empty' }, 'Sin resultados.')); return; }
+    r.forEach(function (p) {
+      add(lista, h('div', { class: 'card', style: 'cursor:pointer', onclick: function () { abrirPaciente(p.id); } },
+        h('div', { class: 'row' }, h('b', { class: 'grow' }, p.nombre),
+          p.estado !== 'Activo' ? h('span', { class: 'pill g' }, p.estado) : null,
+          p.alerta ? h('span', { class: 'pill w' }, 'Sin seguimiento') : null),
+        h('div', { class: 'mut' }, [p.edad !== '' ? p.edad + ' años · ' : '', (p.sesiones || 0) + ' sesiones', p.ultima ? ' · última ' + fmt(p.ultima) : '', p.proxima ? ' · próxima ' + fmtHM(p.proxima) : ''].join(''))));
+    });
+  }
+  q.addEventListener('input', function () { S.buscar = q.value; pinta(); });
+  var chk = h('input', { type: 'checkbox', style: 'width:auto;min-height:0;margin-right:8px', onchange: function () { S.archivados = chk.checked; pinta(); } });
+  chk.checked = S.archivados;
+  add(app, [h('h2', {}, 'Pacientes'), q,
+    h('div', { class: 'row', style: 'margin:10px 0' },
+      h('button', { class: 'b sec', onclick: function () { S.todos = true; pinta(); } }, 'Mostrar todos los pacientes'),
+      h('button', { class: 'b', onclick: function () { editarFicha(null); } }, '+ Nuevo paciente'),
+      h('label', { style: 'margin:0;font-weight:400' }, chk, 'Incluir archivados')), lista]);
+  pinta();
+}
+function abrirPaciente(id, tab) {
+  nav('pac-det'); cargando();
+  api('api_getPaciente', id).then(function (r) { S.pacDet = r; S.tab = tab || S.tab || 'sesiones'; vistaDetalle(); }).catch(falla);
+}
+function vistaDetalle() {
+  nav('pac-det');
+  var d = S.pacDet, app = document.getElementById('app'), f = d.ficha, a = d.auto;
+  var tabs = [['sesiones', 'Sesiones'], ['ficha', 'Ficha'], ['familia', 'Familia'], ['anamnesis', 'Anamnesis'], ['citas', 'Citas']];
+  var cont = h('div', {});
+  add(app, [h('div', { class: 'row' }, h('button', { class: 'b sec sm', onclick: vistaPacientes }, '← Pacientes')),
+    h('h2', {}, f['Nombre completo'], f['Estado'] && f['Estado'] !== 'Activo' ? h('span', { class: 'pill g', style: 'margin-left:10px' }, f['Estado']) : null),
+    h('div', { class: 'mut' }, [a['Edad (auto)'] !== '' ? a['Edad (auto)'] + ' años · ' : '', a['Sesiones realizadas (auto)'] + ' sesiones (' + a['Presenciales (auto)'] + ' presenciales, ' + a['En línea (auto)'] + ' en línea)',
+      a['Última sesión (auto)'] ? ' · última ' + fmt(a['Última sesión (auto)']) : '', a['Próxima cita (auto)'] ? ' · próxima ' + fmtHM(a['Próxima cita (auto)']) : ''].join('')),
+    a['Alerta (auto)'] ? h('div', { style: 'margin-top:6px' }, h('span', { class: 'pill w' }, a['Alerta (auto)'])) : null,
+    h('div', { class: 'row', style: 'margin:12px 0' },
+      h('button', { class: 'b', onclick: function () { formSesion(d.id, null, null); } }, '+ Nueva sesión'),
+      h('button', { class: 'b sec', onclick: function () { editarFicha(d.id); } }, 'Editar ficha y anamnesis'),
+      h('button', { class: 'b sec', onclick: function () { formCita(null, S.init.hoy, d.id); } }, '+ Cita')),
+    h('div', { class: 'tabs' }, tabs.map(function (t) {
+      return h('button', { class: S.tab === t[0] ? 'on' : '', onclick: function () { S.tab = t[0]; vistaDetalle(); } }, t[1]);
+    })), cont]);
+  if (S.tab === 'sesiones') tabSesiones(cont, d);
+  if (S.tab === 'ficha') kvLista(cont, S.init.esquema.paciente, f);
+  if (S.tab === 'anamnesis') kvAnam(cont, d);
+  if (S.tab === 'familia') tabFamilia(cont, d);
+  if (S.tab === 'citas') tabCitas(cont, d);
+}
+function tabSesiones(cont, d) {
+  if (!d.sesiones.length) { add(cont, h('div', { class: 'card empty' }, 'Aún no hay sesiones registradas.')); return; }
+  d.sesiones.forEach(function (s) {
+    var anul = s.estado === 'Anulada';
+    var extra = [['Objetivo', s.objetivo], ['Intervenciones', s.intervenciones], ['Acuerdos y tareas', s.acuerdos]].filter(function (x) { return x[1]; });
+    add(cont, h('div', { class: 'card' + (anul ? ' anul' : '') },
+      h('div', { class: 'row' }, h('b', { class: 'grow' }, (anul ? 'Anulada' : 'Sesión ' + s.n) + ' · ' + fmtL(s.fecha)),
+        h('span', { class: 'pill' }, s.modalidad || '—'), h('span', { class: 'pill g' }, s.duracion + ' min')),
+      h('div', { class: 'notas' }, s.notas || '(sin notas)'),
+      extra.map(function (x) { return h('div', { class: 'mut' }, h('b', {}, x[0] + ': '), x[1]); }),
+      s.tinta && s.tinta.length ? verTinta(s.tinta) : null,
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        h('button', { class: 'b sm sec', onclick: function () { formSesion(d.id, s, null); } }, 'Editar'),
+        anul ? h('button', { class: 'b sm sec', onclick: function () { anular(s, false); } }, 'Restaurar')
+             : h('button', { class: 'b sm bad', onclick: function () { anular(s, true); } }, 'Anular sesión'))));
+  });
+}
+function verTinta(ids) {
+  var zona = h('div', {}), abierto = false;
+  var b = h('button', { class: 'b sm sec', onclick: function () {
+    if (abierto) { zona.textContent = ''; abierto = false; b.textContent = '✏️ Ver nota a mano (' + ids.length + ' pág.)'; return; }
+    abierto = true; b.textContent = 'Ocultar nota a mano';
+    ids.forEach(function (id) {
+      var ph = h('div', { class: 'mut' }, 'Cargando página…'); zona.appendChild(ph);
+      api('api_imagen', id).then(function (r) { ph.replaceWith(h('img', { class: 'miniatura', src: r.data })); })
+        .catch(function (e) { ph.textContent = 'No se pudo cargar: ' + e.message; });
+    });
+  } }, '✏️ Ver nota a mano (' + ids.length + ' pág.)');
+  return h('div', { style: 'margin-top:8px' }, b, zona);
+}
+function anular(s, an) {
+  confirmar(an ? 'La sesión del ' + fmt(s.fecha) + ' quedará anulada: no se contará ni ocupará número. ¿Continuar?' : '¿Restaurar esta sesión? Volverá a contarse.', an ? 'Anular' : 'Restaurar', an)
+    .then(function (ok) {
+      if (!ok) return;
+      api('api_anularSesion', s.id, an).then(function () { toast(an ? 'Sesión anulada' : 'Sesión restaurada'); return recargarPacientes(); })
+        .then(function () { abrirPaciente(S.pacDet.id, 'sesiones'); }).catch(function (e) { aviso(e.message); });
+    });
+}
+function kvLista(cont, defs, vals) {
+  var rows = defs.filter(function (d) { return vals[d.key] !== '' && vals[d.key] !== null && vals[d.key] !== undefined; });
+  if (!rows.length) { add(cont, h('div', { class: 'card empty' }, 'Sin datos aún. Usa «Editar ficha y anamnesis».')); return; }
+  var card = h('div', { class: 'card' });
+  rows.forEach(function (d) { add(card, h('div', { class: 'kv' }, h('b', {}, d.label), h('span', { class: 'notas', style: 'margin:0' }, d.type === 'date' ? fmt(vals[d.key]) : String(vals[d.key])))); });
+  add(cont, card);
+}
+function kvAnam(cont, d) { kvLista(cont, S.init.esquema.anamnesis, d.anamnesis); }
+function tabFamilia(cont, d) {
+  if (!d.familia.length) { add(cont, h('div', { class: 'card empty' }, 'Sin familiares registrados. Agrégalos en «Editar ficha y anamnesis».')); return; }
+  d.familia.forEach(function (f) {
+    add(cont, h('div', { class: 'card' }, h('b', {}, f.nombre), ' ', h('span', { class: 'pill' }, f.parentesco || '—'),
+      h('div', { class: 'mut' }, [f.edad !== '' ? f.edad + ' años' : '', f.ocupacion, f.telefono, f.vive === 'Sí' ? 'vive con el paciente' : '', f.autorizado === 'Sí' ? 'contacto autorizado' : '', f.obs].filter(Boolean).join(' · '))));
+  });
+}
+function tabCitas(cont, d) {
+  if (!d.citas.length) { add(cont, h('div', { class: 'card empty' }, 'Sin citas.')); return; }
+  d.citas.forEach(function (c) {
+    add(cont, h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, fmtL(c.fecha) + ' · ' + c.hora),
+      h('span', { class: 'pill' }, c.modalidad || '—'), h('span', { class: 'pill ' + (c.estado === 'Cancelada' ? 'g' : c.estado === 'No asistió' ? 'r' : '') }, c.estado)),
+      c.aviso ? h('span', { class: 'pill w' }, c.aviso) : null,
+      h('button', { class: 'b sm sec', style: 'margin-top:6px', onclick: function () { formCita(c); } }, 'Editar')));
+  });
+}
+
+
+// ---------------------------------------------------------------- NOTA A MANO (lienzo)
+function panelTinta(existentes) {
+  var paginas = [], quitar = [];
+  var color = '#111111', grosor = 3, borrador = false, mover = false, vistoLapiz = false;
+  var W = 1400, H = 1000;
+  var cont = h('div', {}), lista = h('div', {}), previas = h('div', {});
+  var botones = {};
+  function pintaBarra() {
+    Object.keys(botones).forEach(function (k) { var b = botones[k]; b.el.className = b.on() ? 'on' : ''; });
+    lista.classList.toggle('mover', mover);
+    paginas.forEach(function (p) { p.caja.classList.toggle('mover', mover); });
+  }
+  function bt(k, etiqueta, on, fn, titulo) {
+    var el = h('button', { type: 'button', title: titulo || '', onclick: function () { fn(); pintaBarra(); } }, etiqueta);
+    botones[k] = { el: el, on: on }; return el;
+  }
+  function punto(c) { return h('span', { class: 'dot', style: 'background:' + c }); }
+  var barra = h('div', { class: 'tinta-barra' },
+    bt('c1', [punto('#111111')], function () { return !borrador && color === '#111111'; }, function () { color = '#111111'; borrador = false; }, 'Negro'),
+    bt('c2', [punto('#1f4fd8')], function () { return !borrador && color === '#1f4fd8'; }, function () { color = '#1f4fd8'; borrador = false; }, 'Azul'),
+    bt('c3', [punto('#c62828')], function () { return !borrador && color === '#c62828'; }, function () { color = '#c62828'; borrador = false; }, 'Rojo'),
+    bt('g1', 'Fino', function () { return grosor === 2; }, function () { grosor = 2; }),
+    bt('g2', 'Medio', function () { return grosor === 4; }, function () { grosor = 4; }),
+    bt('g3', 'Grueso', function () { return grosor === 8; }, function () { grosor = 8; }),
+    bt('bo', 'Borrador', function () { return borrador; }, function () { borrador = !borrador; }),
+    h('button', { type: 'button', onclick: function () { var p = paginas[paginas.length - 1]; if (p) deshacer(p); } }, '↶ Deshacer'),
+    bt('mv', '✋ Mover página', function () { return mover; }, function () { mover = !mover; }, 'Actívalo para desplazar la pantalla con el dedo'),
+    h('button', { type: 'button', onclick: function () { nuevaPagina(); } }, '+ Página'));
+  var ultima = null;
+  function redibuja(p) {
+    p.ctx.clearRect(0, 0, W, H);
+    p.trazos.forEach(function (t) { dibujaTrazo(p.ctx, t, t.pts.length); });
+  }
+  function dibujaTrazo(ctx, t, n) {
+    ctx.save();
+    ctx.globalCompositeOperation = t.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = t.c; ctx.fillStyle = t.c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var pts = t.pts;
+    if (n === 1) { ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], t.w * (t.e ? 3 : 1) * (0.5 + pts[0][2]) / 2 + 0.5, 0, 6.3); ctx.fill(); }
+    for (var i = 1; i < n; i++) {
+      ctx.lineWidth = Math.max(1, t.w * (t.e ? 4 : 1) * (0.4 + pts[i][2] * 1.2));
+      ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]);
+      ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function deshacer(p) { p.trazos.pop(); redibuja(p); }
+  function nuevaPagina() {
+    var canvas = h('canvas', { width: W, height: H });
+    var p = { canvas: canvas, ctx: canvas.getContext('2d'), trazos: [] };
+    var actual = null;
+    function pos(e) { var r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    canvas.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'pen') vistoLapiz = true;
+      if (mover || (e.pointerType === 'touch' && vistoLapiz)) return;   // el dedo no dibuja si se usa lápiz (evita marcas con la palma)
+      e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+      var q = pos(e), pr = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5;
+      actual = { c: color, w: grosor, e: borrador, pts: [[q[0], q[1], pr]] };
+      dibujaTrazo(p.ctx, actual, 1);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!actual) return;
+      e.preventDefault();
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      if (!evs.length) evs = [e];
+      evs.forEach(function (ev) {
+        var q = pos(ev), pr = e.pointerType === 'pen' && ev.pressure > 0 ? ev.pressure : 0.5;
+        actual.pts.push([q[0], q[1], pr]);
+        var n = actual.pts.length;
+        dibujaTrazo(p.ctx, { c: actual.c, w: actual.w, e: actual.e, pts: actual.pts.slice(n - 2) }, 2);
+      });
+    });
+    function fin(e) { if (!actual) return; p.trazos.push(actual); actual = null; }
+    canvas.addEventListener('pointerup', fin); canvas.addEventListener('pointercancel', fin);
+    p.caja = h('div', { class: 'hoja' }, canvas, h('div', { class: 'pie' }, h('span', {}, 'Página ' + (paginas.length + 1)),
+      h('span', {}, h('button', { type: 'button', class: 'b sm sec', style: 'margin-right:6px', onclick: function () { p.trazos = []; redibuja(p); } }, 'Limpiar'),
+        h('button', { type: 'button', class: 'b sm bad', onclick: function () { if (paginas.length > 1) { paginas.splice(paginas.indexOf(p), 1); p.caja.remove(); } else { p.trazos = []; redibuja(p); } } }, 'Quitar'))));
+    paginas.push(p); lista.appendChild(p.caja); pintaBarra();
+  }
+  // páginas ya guardadas (al editar una sesión)
+  (existentes || []).forEach(function (id) {
+    var cuadro = h('div', {}, h('div', { class: 'mut' }, 'Página guardada…'));
+    api('api_imagen', id).then(function (r) {
+      cuadro.textContent = '';
+      var img = h('img', { class: 'miniatura', src: r.data });
+      var b = h('button', { type: 'button', class: 'b sm bad', onclick: function () {
+        var i = quitar.indexOf(id); if (i < 0) { quitar.push(id); img.style.opacity = .3; b.textContent = 'Se quitará (tocar para deshacer)'; } else { quitar.splice(i, 1); img.style.opacity = 1; b.textContent = 'Quitar esta página'; } } }, 'Quitar esta página');
+      add(cuadro, [img, b]);
+    }).catch(function (e) { cuadro.textContent = 'No se pudo cargar una página guardada: ' + e.message; });
+    previas.appendChild(cuadro);
+  });
+  nuevaPagina();
+  add(cont, [previas, barra, lista, h('div', { class: 'mut' }, 'Dibuja con el lápiz. Si el dedo mueve la hoja en vez de dibujar, o al revés, usa «✋ Mover página».')]);
+  return {
+    el: cont, quitar: function () { return quitar.slice(); },
+    exportar: function () {
+      var out = [];
+      paginas.forEach(function (p) {
+        if (!p.trazos.length) return;
+        var t = document.createElement('canvas'); t.width = W; t.height = H;
+        var c = t.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H); c.drawImage(p.canvas, 0, 0);
+        out.push(t.toDataURL('image/png'));
+      });
+      return out;
+    }
+  };
+}
+
+// ---------------------------------------------------------------- FORMULARIO DE SESIÓN
+function formSesion(idPac, ses, cita) {
+  nav('pac-ses');
+  var app = document.getElementById('app');
+  var p = pacById(idPac);
+  var clave = 'mc-borrador-' + idPac + '-' + (ses ? ses.id : 'nueva');
+  var ini = { fecha: ses ? ses.fecha : (cita ? cita.fecha : S.init.hoy), modalidad: ses ? ses.modalidad : (cita ? cita.modalidad : ''),
+    duracion: ses ? ses.duracion : (cita ? cita.duracion : S.init.config.duracion), notas: ses ? ses.notas : '',
+    objetivo: ses ? ses.objetivo : '', intervenciones: ses ? ses.intervenciones : '', acuerdos: ses ? ses.acuerdos : '' };
+  var recuperado = false;
+  try { var b = JSON.parse(localStorage.getItem(clave) || 'null'); if (b && b.notas !== ini.notas) { ini.notas = b.notas; recuperado = true; } } catch (e) {}
+  var fecha = h('input', { type: 'date', value: ini.fecha });
+  var dur = h('input', { type: 'number', inputmode: 'numeric', value: ini.duracion, min: 5, max: 480 });
+  var modalidad = ini.modalidad;
+  var seg = h('div', { class: 'seg' });
+  function pintaSeg() {
+    seg.textContent = '';
+    S.init.esquema.listas.modalidad.forEach(function (m) {
+      add(seg, h('button', { type: 'button', class: modalidad === m ? 'on' : '', onclick: function () { modalidad = m; pintaSeg(); } }, m));
+    });
+  }
+  pintaSeg();
+  var notas = h('textarea', { placeholder: 'Escribe con el teclado o dicta por voz. Para escribir a mano, usa «Nota a mano» más abajo.', style: 'min-height:28vh;font-size:1.1rem' });
+  notas.value = ini.notas;
+  var guardaBorrador = function () { try { localStorage.setItem(clave, JSON.stringify({ notas: notas.value })); } catch (e) {} };
+  notas.addEventListener('input', guardaBorrador);
+  var tinta = panelTinta(ses ? ses.tinta : []);
+  var obj = h('textarea', { rows: 3 }), inte = h('textarea', { rows: 3 }), acu = h('textarea', { rows: 3 });
+  obj.value = ini.objetivo; inte.value = ini.intervenciones; acu.value = ini.acuerdos;
+  var pf = h('input', { type: 'date' }), ph = h('input', { type: 'time' });
+  var btnG = h('button', { class: 'b', onclick: guardar }, 'Guardar sesión');
+  var btnC = h('button', { class: 'b sec', onclick: salir }, 'Cancelar');
+  function salir() { if (ses) abrirPaciente(idPac, 'sesiones'); else abrirPaciente(idPac, 'sesiones'); }
+  function guardar(forzar) {
+    if (!modalidad) { aviso('Elige la modalidad: presencial o en línea.'); return; }
+    if (!fecha.value) { aviso('Falta la fecha.'); return; }
+    var prox = pf.value ? { fecha: pf.value, hora: ph.value, forzar: forzar === true } : null;
+    if (prox && !prox.hora) { aviso('Para programar la próxima sesión indica también la hora.'); return; }
+    ocupado([btnG, btnC], true); btnG.textContent = 'Guardando…';
+    api('api_guardarSesion', { id: ses ? ses.id : '', idPaciente: idPac, fecha: fecha.value, modalidad: modalidad, duracion: dur.value,
+      estado: ses ? ses.estado : 'Realizada', notas: notas.value, objetivo: obj.value, intervenciones: inte.value, acuerdos: acu.value,
+      citaFila: cita ? cita.fila : 0, proxima: prox, tinta: tinta.exportar(), tintaQuitar: tinta.quitar() })
+      .then(function (r) {
+        try { localStorage.removeItem(clave); } catch (e) {}
+        var msg = 'Sesión guardada' + (r.n ? ' (n.º ' + r.n + ')' : '');
+        if (r.proxima && r.proxima.conflictos) {
+          return recargarPacientes().then(function () {
+            confirmar('La sesión se guardó, pero la próxima cita se cruza con:\n' + r.proxima.conflictos.map(function (c) { return '• ' + fmt(c.fecha) + ' ' + c.hora + ' ' + c.paciente; }).join('\n') + '\n\n¿Agendarla igual?', 'Agendar igual').then(function (ok) {
+              if (!ok) { toast(msg); return abrirPaciente(idPac, 'sesiones'); }
+              api('api_guardarCita', { fecha: pf.value, hora: ph.value, idPaciente: idPac, duracion: dur.value, modalidad: modalidad, estado: 'Pendiente', obs: '', repetir: 0, forzar: true })
+                .then(function () { toast(msg + ' · cita agendada'); abrirPaciente(idPac, 'sesiones'); });
+            });
+          });
+        }
+        toast(msg + (r.proxima && r.proxima.guardada ? ' · próxima cita agendada' : ''));
+        if (r.proxima && r.proxima.avisos && r.proxima.avisos.length) aviso(r.proxima.avisos[0]);
+        if (r.proxima && r.proxima.error) aviso('La sesión se guardó, pero no pude agendar la próxima cita: ' + r.proxima.error);
+        return recargarPacientes().then(function () { abrirPaciente(idPac, 'sesiones'); });
+      }).catch(function (e) { ocupado([btnG, btnC], false); btnG.textContent = 'Guardar sesión'; aviso(e.message + '\n\nLo escrito y dibujado sigue en pantalla; no salgas de esta página. El texto además queda como borrador en esta tablet.'); });
+  }
+  add(app, [h('h2', {}, (ses ? 'Editar sesión · ' : 'Nueva sesión · ') + (p ? p.nombre : idPac)),
+    recuperado ? h('div', { class: 'card mut' }, 'Se recuperó un borrador de notas sin guardar.') : null,
+    h('div', { class: 'grid' }, h('div', {}, h('label', {}, 'Fecha'), fecha), h('div', {}, h('label', {}, 'Duración (minutos)'), dur)),
+    h('label', {}, 'Modalidad'), seg,
+    h('label', {}, 'Notas de la sesión (teclado o voz)'), notas,
+    h('details', { open: true }, h('summary', {}, '✏️ Nota a mano (dibuja con el lápiz)'), h('div', {}, tinta.el)),
+    h('details', {}, h('summary', {}, 'Objetivo, intervenciones y acuerdos (opcional)'),
+      h('div', {}, h('label', {}, 'Objetivo'), obj, h('label', {}, 'Intervenciones'), inte, h('label', {}, 'Acuerdos y tareas'), acu)),
+    ses ? null : h('details', {}, h('summary', {}, 'Programar la próxima sesión (opcional)'),
+      h('div', { class: 'grid' }, h('div', {}, h('label', {}, 'Fecha'), pf), h('div', {}, h('label', {}, 'Hora'), ph))),
+    h('div', { class: 'bar' }, btnC, btnG)]);
+  window.setTimeout(function () { if (!ini.notas) notas.focus(); }, 100);
+}
+
+// ---------------------------------------------------------------- FORMULARIO DE FICHA
+function editarFicha(id) {
+  nav('pac-ficha'); cargando();
+  var carga = id ? api('api_getPaciente', id) : Promise.resolve({ id: null, ficha: { 'Estado': 'Activo', 'Fecha de ingreso': S.init.hoy }, anamnesis: { 'Fecha de la anamnesis': S.init.hoy }, familia: [] });
+  carga.then(function (d) {
+    var app = document.getElementById('app'); app.textContent = '';
+    var A = seccionesForm(S.init.esquema.paciente, d.ficha, true);
+    var B = seccionesForm(S.init.esquema.anamnesis, d.anamnesis, false);
+    var famCont = h('div', {}), fam = [];
+    function filaFam(f) {
+      f = f || {};
+      var r = { nombre: h('input', { type: 'text', value: f.nombre || '' }), par: h('select', {}, h('option', { value: '' }, '—'), S.init.esquema.listas.parentesco.map(function (o) { return h('option', { value: o }, o); })),
+        edad: h('input', { type: 'number', inputmode: 'numeric', value: f.edad === undefined ? '' : f.edad }), ocu: h('input', { type: 'text', value: f.ocupacion || '' }), tel: h('input', { type: 'text', value: f.telefono || '' }),
+        vive: h('select', {}, h('option', { value: '' }, '—'), h('option', {}, 'Sí'), h('option', {}, 'No')), aut: h('select', {}, h('option', { value: '' }, '—'), h('option', {}, 'Sí'), h('option', {}, 'No')), obs: h('input', { type: 'text', value: f.obs || '' }) };
+      r.par.value = f.parentesco || ''; r.vive.value = f.vive || ''; r.aut.value = f.autorizado || '';
+      r.nodo = h('div', { class: 'card' }, h('div', { class: 'grid' },
+        h('div', {}, h('label', {}, 'Nombre del familiar'), r.nombre), h('div', {}, h('label', {}, 'Parentesco'), r.par), h('div', {}, h('label', {}, 'Edad'), r.edad),
+        h('div', {}, h('label', {}, 'Ocupación'), r.ocu), h('div', {}, h('label', {}, 'Teléfono'), r.tel), h('div', {}, h('label', {}, '¿Vive con el paciente?'), r.vive),
+        h('div', {}, h('label', {}, '¿Contacto autorizado?'), r.aut), h('div', {}, h('label', {}, 'Observaciones'), r.obs)),
+        h('button', { class: 'b sm bad', style: 'margin-top:10px', onclick: function () { fam.splice(fam.indexOf(r), 1); r.nodo.remove(); } }, 'Quitar familiar'));
+      fam.push(r); famCont.appendChild(r.nodo);
+    }
+    (d.familia || []).forEach(filaFam);
+    var btnG = h('button', { class: 'b' }, 'Guardar'), btnC = h('button', { class: 'b sec', onclick: function () { id ? abrirPaciente(id) : vistaPacientes(); } }, 'Cancelar');
+    btnG.addEventListener('click', function () {
+      var ficha = recoger(A.campos);
+      if (!String(ficha['Nombre completo']).trim()) { aviso('Falta el nombre completo.'); return; }
+      ocupado([btnG, btnC], true); btnG.textContent = 'Guardando…';
+      api('api_guardarPaciente', { id: d.id, ficha: ficha, anamnesis: recoger(B.campos), familia: fam.map(function (r) {
+        return { nombre: r.nombre.value, parentesco: r.par.value, edad: r.edad.value, ocupacion: r.ocu.value, telefono: r.tel.value, vive: r.vive.value, autorizado: r.aut.value, obs: r.obs.value }; }) })
+        .then(function (r) { toast('Ficha guardada'); return recargarPacientes().then(function () { abrirPaciente(r.id, 'ficha'); }); })
+        .catch(function (e) { ocupado([btnG, btnC], false); btnG.textContent = 'Guardar'; aviso(e.message); });
+    });
+    add(app, [h('h2', {}, id ? 'Editar ficha · ' + d.ficha['Nombre completo'] : 'Nuevo paciente'), A.nodos,
+      h('h3', {}, 'Grupo familiar'), famCont, h('button', { class: 'b sec', onclick: function () { filaFam(); } }, '+ Agregar familiar'),
+      h('h3', {}, 'Anamnesis'), B.nodos, h('div', { class: 'bar' }, btnC, btnG)]);
+  }).catch(falla);
+}
+
+// ---------------------------------------------------------------- AGENDA
+function vistaAgenda() {
+  nav('age');
+  S.agDia = S.agDia || S.init.hoy;
+  var app = document.getElementById('app'); app.textContent = '';
+  var l = lunes(S.agDia);
+  var cont = h('div', {}), dias = h('div', { class: 'days' });
+  add(app, [h('h2', {}, 'Agenda'), h('div', { class: 'row' },
+    h('button', { class: 'b sec sm', onclick: function () { S.agDia = addDias(l, -7); vistaAgenda(); } }, '← Semana anterior'),
+    h('button', { class: 'b sec sm', onclick: function () { S.agDia = S.init.hoy; vistaAgenda(); } }, 'Hoy'),
+    h('button', { class: 'b sec sm', onclick: function () { S.agDia = addDias(l, 7); vistaAgenda(); } }, 'Semana siguiente →'),
+    h('span', { class: 'grow' }), h('button', { class: 'b', onclick: function () { formCita(null, S.agDia); } }, '+ Nueva cita')),
+    dias, cont]);
+  cont.appendChild(h('div', { class: 'empty' }, 'Cargando…'));
+  api('api_agenda', l, addDias(l, 6)).then(function (r) {
+    var cuenta = {};
+    r.citas.forEach(function (c) { if (c.estado !== 'Cancelada') cuenta[c.fecha] = (cuenta[c.fecha] || 0) + 1; });
+    for (var i = 0; i < 7; i++) (function (dia) {
+      dias.appendChild(h('button', { class: (dia === S.agDia ? 'on ' : '') + (dia === S.init.hoy ? 'hoy' : ''), onclick: function () { S.agDia = dia; vistaAgenda(); } },
+        h('div', {}, DIAS[(pdate(dia).getUTCDay() + 6) % 7]), h('b', {}, dia.slice(8)), h('div', { style: 'font-size:.75rem' }, cuenta[dia] ? cuenta[dia] + ' cita' + (cuenta[dia] > 1 ? 's' : '') : '·')));
+    })(addDias(l, i));
+    cont.textContent = '';
+    add(cont, h('h3', {}, fmtL(S.agDia)));
+    var del = r.citas.filter(function (c) { return c.fecha === S.agDia; });
+    add(cont, del.length ? del.map(tarjetaCita) : h('div', { class: 'card empty' }, 'Sin citas este día.'));
+  }).catch(falla);
+}
+
+function formCita(c, fechaIni, idPac) {
+  nav('age');
+  var app = document.getElementById('app'); app.textContent = '';
+  var activos = S.init.pacientes.filter(function (p) { return p.estado === 'Activo' || (c && p.id === c.id); }).sort(function (a, b) { return norm(a.nombre) < norm(b.nombre) ? -1 : 1; });
+  var pac = h('select', {}, h('option', { value: '' }, '— elige paciente —'), activos.map(function (p) { return h('option', { value: p.id }, p.nombre); }));
+  pac.value = c ? c.id : (idPac || '');
+  var fecha = h('input', { type: 'date', value: c ? c.fecha : (fechaIni || S.init.hoy) });
+  var hora = h('input', { type: 'time', value: c ? c.hora : '' });
+  var dur = h('input', { type: 'number', inputmode: 'numeric', value: c ? c.duracion : S.init.config.duracion });
+  var mod = h('select', {}, h('option', { value: '' }, '—'), S.init.esquema.listas.modalidad.map(function (m) { return h('option', { value: m }, m); })); mod.value = c ? c.modalidad : '';
+  var est = h('select', {}, S.init.esquema.listas.estadoCita.map(function (m) { return h('option', { value: m }, m); })); est.value = c ? c.estado : 'Pendiente';
+  var obs = h('textarea', { rows: 3 }); obs.value = c ? c.obs : '';
+  var rep = h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 52, value: 0 });
+  var btnG = h('button', { class: 'b' }, 'Guardar cita'), btnC = h('button', { class: 'b sec', onclick: function () { c ? vistaAgenda() : (idPac ? abrirPaciente(idPac) : vistaAgenda()); } }, 'Cancelar');
+  function enviar(forzar) {
+    if (!pac.value) { aviso('Elige al paciente.'); return; }
+    if (!hora.value) { aviso('Falta la hora.'); return; }
+    ocupado([btnG, btnC], true);
+    api('api_guardarCita', { fila: c ? c.fila : 0, idOriginal: c ? c.id : '', fechaOriginal: c ? c.fecha : '', fecha: fecha.value, hora: hora.value, idPaciente: pac.value,
+      duracion: dur.value, modalidad: mod.value, estado: est.value, obs: obs.value, repetir: c ? 0 : rep.value, forzar: forzar === true })
+      .then(function (r) {
+        if (r.conflictos) {
+          ocupado([btnG, btnC], false);
+          return confirmar('Se cruza con:\n' + r.conflictos.slice(0, 6).map(function (x) { return '• ' + fmt(x.fecha) + ' ' + x.hora + ' ' + x.paciente; }).join('\n') + '\n\n¿Guardar igual?', 'Guardar igual').then(function (ok) { if (ok) enviar(true); });
+        }
+        toast(r.filas && r.filas.length > 1 ? r.filas.length + ' citas guardadas' : 'Cita guardada');
+        if (r.avisos && r.avisos.length) aviso(r.avisos[0]);
+        S.agDia = fecha.value;
+        return recargarPacientes().then(vistaAgenda);
+      }).catch(function (e) { ocupado([btnG, btnC], false); aviso(e.message); });
+  }
+  btnG.addEventListener('click', function () { enviar(false); });
+  add(app, [h('h2', {}, c ? 'Editar cita' : 'Nueva cita'),
+    h('label', {}, 'Paciente'), pac,
+    h('div', { class: 'grid' }, h('div', {}, h('label', {}, 'Fecha'), fecha), h('div', {}, h('label', {}, 'Hora'), hora), h('div', {}, h('label', {}, 'Duración (min)'), dur),
+      h('div', {}, h('label', {}, 'Modalidad'), mod), h('div', {}, h('label', {}, 'Estado'), est), c ? null : h('div', {}, h('label', {}, 'Repetir cada semana (veces extra)'), rep)),
+    h('label', {}, 'Observaciones'), obs, h('div', { class: 'bar' }, btnC, btnG)]);
+}
+
+// ---------------------------------------------------------------- arranque
+var VERSION = '1.1', instalarEv = null;
+function cargarInicio() {
+  cargando();
+  return api('api_init').then(function (r) { S.init = r; S.agDia = r.hoy; vistaHoy(); }).catch(falla);
+}
+function arrancar() {
+  var cfg = MCB.leerCfg();
+  if (!cfg) { pantallaConfig(); return; }
+  MCB.setCfg(cfg);
+  if (MCB.tokenValido()) { cargarInicio(); return; }
+  cargando();
+  MCB.pedirToken('').then(cargarInicio).catch(function (e) { pantallaEntrar(e.message); });
+}
+function pantallaConfig() {
+  nav('cfg');
+  var cfg = MCB.leerCfg() || {}, app = document.getElementById('app');
+  var cid = h('input', { type: 'text', placeholder: '123456789-abcdef.apps.googleusercontent.com', autocapitalize: 'off', autocomplete: 'off' });
+  var hoja = h('input', { type: 'text', placeholder: 'https://docs.google.com/spreadsheets/d/…', autocapitalize: 'off', autocomplete: 'off' });
+  cid.value = cfg.clientId || ''; hoja.value = cfg.sheetId || '';
+  add(app, [h('h2', {}, 'Configurar Mi Consulta'),
+    h('div', { class: 'card' }, h('p', {}, 'Esto se hace una sola vez en cada tablet. Los datos se guardan solo en este aparato; nada de esto se envía a ningún servidor mío.'),
+      h('label', {}, '1. ID de cliente de Google (de tu proyecto de Google Cloud)'), cid,
+      h('label', {}, '2. Enlace de tu hoja «Mi Consulta» en Google Sheets'), hoja,
+      h('div', { class: 'row', style: 'margin-top:16px' },
+        h('button', { class: 'b', onclick: function () {
+          var c = cid.value.trim(), sid = MCB.idHoja(hoja.value);
+          if (!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(c)) { aviso('El ID de cliente debe terminar en .apps.googleusercontent.com. Cópialo completo desde Google Cloud.'); return; }
+          if (!sid) { aviso('No reconozco el enlace de la hoja. Ábrela en Google Sheets y copia la dirección completa de la barra del navegador.'); return; }
+          MCB.guardarCfg({ clientId: c, sheetId: sid }); arrancar();
+        } }, 'Guardar y continuar'),
+        cfg.clientId ? h('button', { class: 'b sec', onclick: arrancar }, 'Cancelar') : null))]);
+}
+function pantallaEntrar(msg) {
+  nav('entrar');
+  var app = document.getElementById('app');
+  add(app, [h('h2', {}, 'Mi Consulta'),
+    h('div', { class: 'card' }, h('p', {}, 'Inicia sesión con la cuenta de Google donde está tu hoja. Marca todas las casillas de permisos cuando Google te las muestre.'),
+      msg ? h('p', { style: 'color:var(--bad)' }, msg) : null,
+      h('div', { class: 'row' },
+        h('button', { class: 'b', onclick: function () { MCB.pedirToken('').then(cargarInicio).catch(function (e) { pantallaEntrar(e.message); }); } }, 'Iniciar sesión con Google'),
+        h('button', { class: 'b sec', onclick: pantallaConfig }, 'Cambiar configuración')))]);
+}
+window.addEventListener('mc-reconectar', function (ev) {
+  var d = ev.detail, err = h('p', { style: 'color:var(--bad)' });
+  modal([h('p', { style: 'font-size:1.1rem' }, 'Tu sesión de Google venció. Toca «Reconectar»: no se pierde lo que estás escribiendo.'), err,
+    h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px' },
+      h('button', { class: 'b sec', onclick: function () { cerrarModal(); d.cancel(); } }, 'Cancelar'),
+      h('button', { class: 'b', onclick: function () { err.textContent = ''; MCB.pedirToken('').then(function () { cerrarModal(); d.ok(); }).catch(function (e) { err.textContent = e.message; }); } }, 'Reconectar'))]);
+});
+document.addEventListener('pointerdown', function () { MCB.refrescarSiHaceFalta(); }, true);
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalarEv = e; });
+function ajustes() {
+  var o = MCB.opciones();
+  var cal = h('input', { type: 'checkbox', style: 'width:auto;min-height:0;margin-right:8px' }); cal.checked = o.calendar;
+  cal.addEventListener('change', function () { o.calendar = cal.checked; MCB.guardarOpciones(o); toast('Guardado'); });
+  var tit = h('select', {}, h('option', { value: 'iniciales' }, 'Iniciales (Sesión – C.R.S.)'), h('option', { value: 'generico' }, 'Genérico (Atención psicológica)'), h('option', { value: 'completo' }, 'Nombre completo'));
+  tit.value = o.titulo; tit.addEventListener('change', function () { o.titulo = tit.value; MCB.guardarOpciones(o); toast('Guardado'); });
+  var msg = h('p', { class: 'mut' });
+  modal([h('h3', { style: 'margin-top:0' }, 'Ajustes'),
+    h('label', { style: 'font-weight:400' }, cal, 'Copiar las citas a Google Calendar'),
+    h('label', {}, 'Título de los eventos en el calendario'), tit,
+    h('div', { class: 'row', style: 'margin-top:14px' },
+      h('button', { class: 'b sm sec', onclick: function () { msg.textContent = 'Enviando…'; api('api_sincronizarTodas').then(function (r) { msg.textContent = 'Listo. Citas revisadas: ' + r.revisadas + (r.problemas ? ' · con problemas: ' + r.problemas : ''); }).catch(function (e) { msg.textContent = e.message; }); } }, 'Enviar citas futuras a Calendar'),
+      h('button', { class: 'b sm sec', onclick: function () { msg.textContent = 'Reparando…'; api('api_repararSesiones').then(function (r) { msg.textContent = 'Listo. Sesiones revisadas: ' + r.filas; }).catch(function (e) { msg.textContent = e.message; }); } }, 'Reparar números de sesión'),
+      instalarEv ? h('button', { class: 'b sm', onclick: function () { instalarEv.prompt(); } }, 'Instalar en esta tablet') : null,
+      h('button', { class: 'b sm sec', onclick: function () { cerrarModal(); MCB.pedirToken('select_account').then(cargarInicio).catch(function (e) { aviso(e.message); }); } }, 'Reconectar / cambiar cuenta'),
+      h('button', { class: 'b sm sec', onclick: function () { cerrarModal(); pantallaConfig(); } }, 'Cambiar hoja o ID de cliente'),
+      h('button', { class: 'b sm bad', onclick: function () { cerrarModal(); MCB.cerrarSesion(); pantallaEntrar('Sesión cerrada.'); } }, 'Cerrar sesión')),
+    msg, h('p', { class: 'mut' }, 'Mi Consulta · versión web ' + VERSION),
+    h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { class: 'b', onclick: cerrarModal }, 'Cerrar'))]);
+}
+document.getElementById('n-cfg').addEventListener('click', ajustes);
+document.getElementById('n-hoy').addEventListener('click', vistaHoy);
+document.getElementById('n-pac').addEventListener('click', function () { recargarPacientes().then(vistaPacientes).catch(falla); });
+document.getElementById('n-age').addEventListener('click', function () { recargarPacientes().then(vistaAgenda).catch(falla); });
+document.getElementById('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') { /* no cerrar al tocar fuera: evita perder decisiones */ } });
+window.addEventListener('load', arrancar);
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+</script>
+</body>
+</html>
